@@ -36,7 +36,6 @@ category: CS              # 하나만: CS, Essay, Web, Project
 subcategory: 데이터베이스   # 선택: 하위 카테고리 (CS 글에서 사용)
 tags: [Spring, JPA]       # 여러 개
 thumbnail: ./cover.png    # 선택: 카드와 글 상단 이미지
-featured: true            # 선택: 홈 대표 글로 고정
 draft: true               # 선택: 배포에서 제외 (dev 서버에서는 보임)
 ---
 ```
