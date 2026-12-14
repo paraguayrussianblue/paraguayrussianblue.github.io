@@ -1,0 +1,530 @@
+/* Kihyun.log — 클라이언트 스크립트 (외부 라이브러리 없음)
+   테마 · 글로벌 내비(플라이아웃/검색/모바일 메뉴) · 등장 애니메이션 · 선반 · 글 목록 필터
+   · 글 상세(진행바/목차/스크롤스파이/코드·링크 복사/giscus) */
+(() => {
+  'use strict';
+
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+  const root = document.documentElement;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const escHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const storage = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장 불가 환경 */ } },
+  };
+
+  /* ── 토스트 ─────────────────────────────────────────────── */
+  let toastEl;
+  let toastTimer;
+  function toast(message) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = message;
+    requestAnimationFrame(() => toastEl.classList.add('is-visible'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 1800);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  /* ── 테마 ──────────────────────────────────────────────── */
+  const themeMeta = $('meta[name="theme-color"]');
+  const themeButtons = $$('[data-theme-toggle]');
+  const giscusTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    if (themeMeta) themeMeta.content = theme === 'dark' ? '#161617' : '#fafafc';
+    themeButtons.forEach((b) => b.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'));
+    const frame = $('iframe.giscus-frame');
+    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+  }
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  themeButtons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      storage.set('theme', next);
+    }),
+  );
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!storage.get('theme')) applyTheme(e.matches ? 'dark' : 'light');
+  });
+
+  /* ── 글로벌 내비게이션 ──────────────────────────────────── */
+  const gn = $('[data-gn]');
+  const curtain = $('[data-curtain]');
+  const desktop = matchMedia('(min-width: 834px)');
+  const canHover = matchMedia('(hover: hover)');
+  const searchButtons = $$('[data-search-open]');
+  const menuButton = $('[data-menu-toggle]');
+  const flyoutItem = $('[data-flyout-item]');
+  const flyoutButton = $('[data-flyout-trigger]');
+  const searchInput = $('[data-search-input]');
+  const searchResults = $('[data-search-results]');
+  let openName = null;
+  let closeToc = () => {};
+
+  function setExpanded(name, value) {
+    if (name === 'flyout') flyoutButton?.setAttribute('aria-expanded', String(value));
+    if (name === 'search') searchButtons.forEach((b) => b.setAttribute('aria-expanded', String(value)));
+    if (name === 'menu' && menuButton) {
+      menuButton.setAttribute('aria-expanded', String(value));
+      menuButton.setAttribute('aria-label', value ? '메뉴 닫기' : '메뉴');
+    }
+  }
+
+  function openPanel(name) {
+    if (!gn || openName === name) return;
+    if (openName) closePanel();
+    openName = name;
+    gn.classList.add('is-open', `is-${name}-open`);
+    curtain?.classList.add('is-visible');
+    setExpanded(name, true);
+    if (name === 'menu' || (name === 'search' && !desktop.matches)) root.classList.add('is-locked');
+    if (name === 'search') {
+      loadIndex();
+      setTimeout(() => searchInput?.focus(), 80);
+    }
+  }
+
+  function closePanel() {
+    if (!openName) return null;
+    const name = openName;
+    openName = null;
+    gn.classList.remove('is-open', `is-${name}-open`);
+    curtain?.classList.remove('is-visible');
+    setExpanded(name, false);
+    root.classList.remove('is-locked');
+    return name;
+  }
+
+  // 플라이아웃: 마우스를 올리면 살짝 늦게 열고, 벗어나면 살짝 늦게 닫기
+  if (gn && flyoutItem) {
+    let timer;
+    const later = (fn, ms) => {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+    flyoutItem.addEventListener('mouseenter', () => {
+      if (desktop.matches && canHover.matches && openName !== 'search') later(() => openPanel('flyout'), 120);
+    });
+    gn.addEventListener('mouseover', (e) => {
+      const inside = e.target.closest('[data-flyout-item], [data-flyout]');
+      if (openName === 'flyout') inside ? clearTimeout(timer) : later(closePanel, 180);
+      else if (!inside) clearTimeout(timer);
+    });
+    gn.addEventListener('mouseleave', () => {
+      if (openName === 'flyout') later(closePanel, 180);
+      else clearTimeout(timer);
+    });
+    flyoutButton?.addEventListener('click', () => (openName === 'flyout' ? closePanel() : openPanel('flyout')));
+  }
+
+  searchButtons.forEach((b) => b.addEventListener('click', () => (openName === 'search' ? closePanel() : openPanel('search'))));
+  $('[data-search-close]')?.addEventListener('click', () => {
+    closePanel();
+    searchButtons[0]?.focus();
+  });
+  menuButton?.addEventListener('click', () => (openName === 'menu' ? closePanel() : openPanel('menu')));
+  curtain?.addEventListener('click', closePanel);
+  desktop.addEventListener('change', () => {
+    if (openName === 'menu' || openName === 'flyout') closePanel();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const name = closePanel();
+      if (name === 'search') searchButtons[0]?.focus();
+      if (name === 'menu') menuButton?.focus();
+      if (name === 'flyout' && gn.contains(document.activeElement)) flyoutButton?.focus();
+      closeToc();
+      return;
+    }
+    const typing = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    const cmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+    if (cmdK || (!typing && e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+      e.preventDefault();
+      openPanel('search');
+    }
+  });
+
+  /* ── 검색 ──────────────────────────────────────────────── */
+  const quickLinksHTML = searchResults?.innerHTML || '';
+  let searchIndex = null;
+  let indexPromise = null;
+
+  function loadIndex() {
+    if (!indexPromise) {
+      indexPromise = fetch('/search.json')
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((data) => (searchIndex = data))
+        .catch(() => {
+          indexPromise = null;
+          return [];
+        });
+    }
+    return indexPromise;
+  }
+
+  function highlight(text, terms) {
+    const lower = text.toLowerCase();
+    const marks = new Array(text.length).fill(false);
+    for (const t of terms) {
+      for (let i = lower.indexOf(t); t && i !== -1; i = lower.indexOf(t, i + t.length)) marks.fill(true, i, i + t.length);
+    }
+    let out = '';
+    let open = false;
+    for (let i = 0; i < text.length; i++) {
+      if (marks[i] !== open) {
+        out += marks[i] ? '<mark>' : '</mark>';
+        open = marks[i];
+      }
+      out += escHTML(text[i]);
+    }
+    return open ? `${out}</mark>` : out;
+  }
+
+  function snippetOf(post, terms) {
+    const pick = (text) => {
+      const lower = text.toLowerCase();
+      const pos = Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0));
+      if (!Number.isFinite(pos)) return '';
+      const start = Math.max(0, pos - 36);
+      const end = Math.min(text.length, pos + 90);
+      return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+    };
+    return pick(post.d) || pick(post.x) || post.d;
+  }
+
+  function search(query) {
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = [];
+    for (const p of searchIndex || []) {
+      const fields = { t: p.t.toLowerCase(), d: p.d.toLowerCase(), c: p.c.toLowerCase(), g: p.g.map((g) => g.toLowerCase()), x: p.x.toLowerCase() };
+      let score = 0;
+      const allMatch = terms.every((t) => {
+        let s = 0;
+        if (fields.t.includes(t)) s += 10;
+        if (fields.g.some((g) => g.includes(t))) s += 6;
+        if (fields.c.includes(t)) s += 4;
+        if (fields.d.includes(t)) s += 3;
+        if (fields.x.includes(t)) s += 1;
+        score += s;
+        return s > 0;
+      });
+      if (allMatch) hits.push({ p, score });
+    }
+    return { terms, hits: hits.sort((a, b) => b.score - a.score).slice(0, 8) };
+  }
+
+  let searchTimer;
+  async function renderSearch() {
+    const q = searchInput.value.trim();
+    if (!q) {
+      searchResults.innerHTML = quickLinksHTML;
+      return;
+    }
+    await loadIndex();
+    if (searchInput.value.trim() !== q) return;
+    const { terms, hits } = search(q);
+    if (!hits.length) {
+      searchResults.innerHTML = `<p class="search-empty">‘${escHTML(q)}’에 대한 검색 결과가 없습니다.</p>`;
+      return;
+    }
+    searchResults.innerHTML =
+      `<p class="gn-flyout-label">검색 결과 ${hits.length}건</p><div class="search-results">` +
+      hits
+        .map(
+          ({ p }) =>
+            `<a class="search-result" href="${escHTML(p.u)}"><span class="search-result-meta">${escHTML(p.c)} · ${escHTML(p.dt)}</span>` +
+            `<span class="search-result-title">${highlight(p.t, terms)}</span>` +
+            `<span class="search-result-snippet">${highlight(snippetOf(p, terms), terms)}</span></a>`,
+        )
+        .join('') +
+      '</div>';
+  }
+
+  if (searchInput && searchResults) {
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderSearch, 60);
+    });
+    $('[data-search-form]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await renderSearch();
+      const first = $('a', searchResults);
+      if (first && searchInput.value.trim()) location.href = first.href;
+    });
+    // ↑ ↓ 로 결과 사이를 이동
+    $('[data-search-panel]')?.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const links = $$('a', searchResults);
+      if (!links.length) return;
+      e.preventDefault();
+      const i = links.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') (links[i + 1] || links[0]).focus();
+      else if (i <= 0) searchInput.focus();
+      else links[i - 1].focus();
+    });
+  }
+
+  /* ── 스크롤 등장 애니메이션 ─────────────────────────────── */
+  const reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px' },
+    );
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  /* ── 가로 선반 ─────────────────────────────────────────── */
+  $$('[data-shelf]').forEach((shelf) => {
+    const track = $('[data-shelf-track]', shelf);
+    const prev = $('[data-shelf-prev]', shelf);
+    const next = $('[data-shelf-next]', shelf);
+    if (!track) return;
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (prev) prev.disabled = track.scrollLeft <= 4;
+      if (next) next.disabled = track.scrollLeft >= max - 4;
+      shelf.classList.toggle('is-static', max <= 4);
+    };
+    const step = () => {
+      const item = $('.shelf-item', track);
+      const w = item ? item.getBoundingClientRect().width + 20 : 320;
+      return Math.max(w, Math.floor(track.clientWidth / w - 0.3) * w);
+    };
+    const go = (dir) => track.scrollBy({ left: dir * step(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    prev?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+    let raf;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
+
+  /* ── 글 목록 필터 (?category= ?sub= ?tag= ?q=) ──────────── */
+  const grid = $('[data-post-grid]');
+  if (grid) {
+    const items = [...grid.children];
+    const chips = $$('[data-filter-category]');
+    const status = $('[data-filter-status]');
+    const label = $('[data-filter-label]');
+    const empty = $('[data-filter-empty]');
+    const subBars = $$('[data-sub-bar]');
+
+    const apply = () => {
+      const params = new URLSearchParams(location.search);
+      const cat = params.get('category') || '';
+      const sub = cat ? params.get('sub') || '' : '';
+      const tag = params.get('tag') || '';
+      const q = (params.get('q') || '').trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const li of items) {
+        const ok =
+          (!cat || li.dataset.category === cat) &&
+          (!sub || li.dataset.sub === sub) &&
+          (!tag || li.dataset.tags.includes(`|${tag}|`)) &&
+          terms.every((t) => li.dataset.text.includes(t));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      chips.forEach((c) => {
+        const isSub = 'filterSub' in c.dataset;
+        const on = isSub
+          ? c.dataset.filterCategory === cat && c.dataset.filterSub === sub
+          : c.dataset.filterCategory === cat && (cat !== '' || (!tag && !q));
+        c.classList.toggle('is-active', on);
+        if (on) c.setAttribute('aria-current', 'true');
+        else c.removeAttribute('aria-current');
+      });
+      subBars.forEach((bar) => (bar.hidden = bar.dataset.subBar !== cat));
+      if (status && label) {
+        const parts = [];
+        if (tag) parts.push(`<strong>#${escHTML(tag)}</strong> 태그`);
+        if (q) parts.push(`<strong>‘${escHTML(q)}’</strong> 검색`);
+        status.hidden = parts.length === 0;
+        label.innerHTML = parts.length ? `${parts.join(' · ')} 결과 ${shown}편${cat ? ` (${escHTML(sub ? `${cat} · ${sub}` : cat)})` : ''}` : '';
+      }
+      if (empty) empty.hidden = shown > 0;
+    };
+
+    const navigate = (url) => {
+      history.pushState(null, '', url);
+      apply();
+    };
+    chips.forEach((c) =>
+      c.addEventListener('click', (e) => {
+        e.preventDefault();
+        const name = c.dataset.filterCategory;
+        const subName = c.dataset.filterSub || '';
+        navigate(
+          name
+            ? `/posts/?category=${encodeURIComponent(name)}${subName ? `&sub=${encodeURIComponent(subName)}` : ''}`
+            : '/posts/',
+        );
+      }),
+    );
+    $$('[data-filter-tag]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigate(`/posts/?tag=${encodeURIComponent(a.dataset.filterTag)}`);
+        $('[data-filter-bar]')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+      }),
+    );
+    $('[data-filter-clear]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigate('/posts/');
+    });
+    addEventListener('popstate', apply);
+    apply();
+  }
+
+  /* ── 글 상세 ───────────────────────────────────────────── */
+  const article = $('[data-article]');
+  if (article) {
+    const body = $('.post-body', article) || article;
+    const bar = $('[data-progress]');
+    const localnav = $('[data-localnav]');
+    const tocToggle = $('[data-toc-toggle]');
+    const tocPanel = $('[data-toc-panel]');
+    const tocLinks = $$('[data-toc-link]');
+    const headings = [...new Set(tocLinks.map((a) => a.dataset.tocLink))].map((id) => document.getElementById(id)).filter(Boolean);
+    let ticking = false;
+    let lastActive;
+
+    const onScroll = () => {
+      ticking = false;
+      const navH = localnav?.offsetHeight || 0;
+      const rect = body.getBoundingClientRect();
+      const total = rect.height - innerHeight + navH;
+      const progress = total > 0 ? Math.min(1, Math.max(0, (navH - rect.top) / total)) : 1;
+      if (bar) bar.style.transform = `scaleX(${progress})`;
+
+      let active = null;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top - navH - 40 <= 0) active = h.id;
+        else break;
+      }
+      if (active !== lastActive) {
+        lastActive = active;
+        tocLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.tocLink === active));
+      }
+    };
+    addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    }, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+
+    if (localnav && tocToggle && tocPanel) {
+      closeToc = () => {
+        localnav.classList.remove('is-toc-open');
+        tocToggle.setAttribute('aria-expanded', 'false');
+      };
+      tocToggle.addEventListener('click', () => {
+        const open = !localnav.classList.contains('is-toc-open');
+        localnav.classList.toggle('is-toc-open', open);
+        tocToggle.setAttribute('aria-expanded', String(open));
+      });
+      tocPanel.addEventListener('click', (e) => {
+        if (e.target.closest('a')) closeToc();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-toc-panel], [data-toc-toggle]')) closeToc();
+      });
+    }
+
+    // 댓글(giscus): 설정이 있을 때만, 현재 테마로 불러오기
+    const giscusBox = $('.giscus[data-giscus]');
+    if (giscusBox) {
+      const conf = JSON.parse(giscusBox.dataset.giscus);
+      const s = document.createElement('script');
+      const attrs = {
+        src: 'https://giscus.app/client.js',
+        'data-repo': conf.repo,
+        'data-repo-id': conf.repoId,
+        'data-category': conf.category,
+        'data-category-id': conf.categoryId,
+        'data-mapping': 'pathname',
+        'data-strict': '0',
+        'data-reactions-enabled': '1',
+        'data-emit-metadata': '0',
+        'data-input-position': 'top',
+        'data-theme': giscusTheme(),
+        'data-lang': 'ko',
+        'data-loading': 'lazy',
+        crossorigin: 'anonymous',
+      };
+      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+      s.async = true;
+      giscusBox.parentNode.appendChild(s);
+    }
+  }
+
+  /* ── 복사 버튼 (코드 / 글 링크 / 제목 앵커) ─────────────── */
+  document.addEventListener('click', async (e) => {
+    const codeButton = e.target.closest('[data-copy-code]');
+    if (codeButton) {
+      const code = codeButton.closest('.codeblock')?.querySelector('code');
+      if (!code) return;
+      const ok = await copyText(code.innerText.replace(/\n$/, ''));
+      codeButton.textContent = ok ? '복사됨' : '복사 실패';
+      codeButton.classList.toggle('is-copied', ok);
+      clearTimeout(codeButton._timer);
+      codeButton._timer = setTimeout(() => {
+        codeButton.textContent = '복사';
+        codeButton.classList.remove('is-copied');
+      }, 1600);
+      return;
+    }
+    if (e.target.closest('[data-copy-link]')) {
+      const ok = await copyText(location.origin + location.pathname);
+      toast(ok ? '글 링크를 복사했습니다.' : '링크를 복사하지 못했습니다.');
+      return;
+    }
+    const anchor = e.target.closest('.heading-anchor');
+    if (anchor) {
+      const ok = await copyText(location.origin + location.pathname + anchor.getAttribute('href'));
+      if (ok) toast('섹션 링크를 복사했습니다.');
+    }
+  });
+})();

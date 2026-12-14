@@ -1,0 +1,20 @@
+{
+  "name": "paraguayrussianblue.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "템플릿 없이 직접 만든 정적 기술 블로그 (Node.js 빌드 → GitHub Pages)",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/dev.js",
+    "build": "node src/build.js",
+    "new": "node src/new-post.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "js-yaml": "^5.6.0",
+    "markdown-it": "^15.0.3"
+  }
+}
