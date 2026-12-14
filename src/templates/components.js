@@ -25,7 +25,7 @@ export function postCard(post, { level = 3, eager = false } = {}) {
     <p class="card-eyebrow">${esc(post.categoryLabel)}</p>
     <h${level} class="card-title">${esc(post.title)}</h${level}>
     <p class="card-desc">${esc(post.description)}</p>
-    <p class="card-meta"><time datetime="${post.iso}">${post.dateText}</time><span aria-hidden="true"> · </span>${post.minutes}분</p>
+    <p class="card-meta"><time datetime="${post.iso}">${post.dateText}</time></p>
   </div>
 </a>`;
 }

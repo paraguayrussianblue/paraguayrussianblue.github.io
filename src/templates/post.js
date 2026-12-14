@@ -48,7 +48,7 @@ export function postPage(ctx, { post, related, profile }) {
         <a class="avatar" href="/about/" aria-label="${esc(author)} 소개">${avatar}</a>
         <div>
           <a class="post-author" href="/about/">${esc(author)}</a>
-          <span class="post-sub">${post.minutes}분 분량${post.updatedText ? html`<span aria-hidden="true"> · </span>${post.updatedText} 수정` : ''}</span>
+          ${post.updatedText ? html`<span class="post-sub">${post.updatedText} 수정</span>` : ''}
         </div>
       </div>
     </div>

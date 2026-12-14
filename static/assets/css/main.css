@@ -765,7 +765,18 @@ html.is-locked { overflow: hidden; }
 }
 .hero .cta-row { justify-content: flex-start; }
 .hero .hero-subtitle { margin: 24px 0 0; max-width: 520px; }
-.hero-title .text-gradient { color: var(--accent); }
+.hero-title { color: var(--text); }
+.hero-title .line {
+  margin-bottom: 0.12em;
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.hero-title .text-gradient {
+  font-size: 1.12em;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
 
 /* 히어로 오른쪽 터미널 카드 */
 .hero-term {
@@ -862,30 +873,6 @@ html.is-locked { overflow: hidden; }
   font-size: 21px;
   line-height: 1.45;
   color: var(--tile-dark-text-2);
-}
-.tile-media {
-  display: block;
-  width: min(var(--content), calc(100% - 2 * var(--gutter)));
-  aspect-ratio: 2.2 / 1;
-  margin: 64px auto 0;
-  overflow: hidden;
-  border-radius: var(--r-xl) var(--r-xl) 0 0;
-}
-.tile-media:hover .app-icon { transform: scale(1.04) rotate(-2deg); }
-.tile-dark .cover { --cover-base: #161617; }
-.tile-featured::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  bottom: -30%;
-  width: 90%;
-  height: 80%;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c2, #0062e0) 55%, transparent), transparent);
-  filter: blur(30px);
-  opacity: 0.55;
-  pointer-events: none;
 }
 .tile-contact { padding: 120px 0 128px; }
 .tile-contact::before {
@@ -1520,7 +1507,6 @@ html.is-locked { overflow: hidden; }
   .tile { padding-top: 64px; }
   .tile-title { font-size: 34px; }
   .tile-subtitle { font-size: 17px; }
-  .tile-media { aspect-ratio: 4 / 3; margin-top: 44px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
   .cover--lg .app-icon { width: 120px; font-size: 56px; }
   .tile-contact { padding: 88px 0 96px; }
   .section-headline { font-size: 28px; }

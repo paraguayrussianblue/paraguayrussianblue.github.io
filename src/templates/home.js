@@ -1,13 +1,12 @@
-// 홈: 히어로 → 대표 글 타일 → 최근 글 선반 → 주제
+// 홈: 히어로 → 최근 글 선반 → 주제
 
 import { esc, html } from '../lib/utils.js';
 import { icons } from './icons.js';
-import { appIcon, categoryUrl, cover, gradientLines, headline, postCard } from './components.js';
+import { appIcon, categoryUrl, gradientLines, headline, postCard } from './components.js';
 
 export function homePage(ctx, { posts, categories, profile }) {
   const { site } = ctx;
-  const featured = posts.find((p) => p.featured) || posts[0];
-  const shelf = posts.filter((p) => p !== featured).slice(0, site.homeShelfCount || 10);
+  const shelf = posts.slice(0, site.homeShelfCount || 10);
   const name = profile.name || site.author.name;
 
   // 오른쪽 터미널 카드: 소개 · 주제 폴더 · 최근 글 로그
@@ -52,22 +51,9 @@ export function homePage(ctx, { posts, categories, profile }) {
   </div>
 </section>`;
 
-  if (!featured) {
+  if (!posts.length) {
     return html`${hero}<section class="section section-alt"><div class="container empty-state"><p>아직 작성된 글이 없습니다. <code>npm run new -- my-first-post</code> 로 첫 글을 만들어 보세요.</p></div></section>`;
   }
-
-  const featuredTile = html`<section class="tile tile-dark tile-featured c-${featured.color}" aria-labelledby="featured-title">
-  <div class="tile-content reveal">
-    <p class="tile-eyebrow">${featured.featured ? '추천 글' : '최신 글'}<span aria-hidden="true"> · </span>${esc(featured.category)}</p>
-    <h2 class="tile-title" id="featured-title"><a href="${featured.url}">${esc(featured.title)}</a></h2>
-    <p class="tile-subtitle">${esc(featured.description)}</p>
-    <div class="cta-row">
-      <a class="button" href="${featured.url}">읽어보기</a>
-      <a class="button button-secondary" href="${categoryUrl(featured.category)}">${esc(featured.category)} 글 더 보기</a>
-    </div>
-  </div>
-  <a class="tile-media reveal" style="--delay:.12s" href="${featured.url}" tabindex="-1" aria-hidden="true">${cover(featured, { size: 'lg', eager: true })}</a>
-</section>`;
 
   const shelfSection = shelf.length
     ? html`<section class="section section-alt" aria-labelledby="shelf-title">
@@ -104,7 +90,6 @@ export function homePage(ctx, { posts, categories, profile }) {
     : '';
 
   return html`${hero}
-${featuredTile}
 ${shelfSection}
 ${topics}`;
 }
