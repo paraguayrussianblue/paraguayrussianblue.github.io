@@ -5,7 +5,6 @@ date: 2026-12-15
 category: CS
 subcategory: 자료구조
 tags: [자료구조, RedBlackTree, BST, Java]
-draft: true
 ---
 
 이진 탐색 트리(BST)는 왼쪽에는 작은 값, 오른쪽에는 큰 값을 두는 트리입니다. 값을 찾을 때 루트에서부터 크기를 비교하며 한쪽으로만 내려가면 되므로, 트리의 높이가 h라면 탐색에 O(h)가 걸립니다. 트리가 고르게 퍼져 있다면 h는 log n 정도라서 아주 빠릅니다.

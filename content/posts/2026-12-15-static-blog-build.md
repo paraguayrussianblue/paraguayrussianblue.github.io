@@ -4,7 +4,6 @@ description: "이 블로그가 Markdown 파일에서 HTML 페이지가 되어 Gi
 date: 2026-12-15
 category: Project
 tags: [Node.js, 블로그, GitHub Actions]
-draft: true
 ---
 
 이 블로그는 Jekyll이나 Hugo 같은 정적 사이트 생성기, 또는 기존 테마를 쓰지 않고 **Node.js로 직접 만든 작은 빌드 스크립트**로 만들어집니다. 이 글에서는 Markdown으로 쓴 글이 어떤 과정을 거쳐 웹 페이지가 되는지 정리해 보겠습니다.
