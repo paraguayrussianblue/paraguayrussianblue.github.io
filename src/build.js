@@ -88,7 +88,7 @@ async function build() {
     layout(ctx, {
       path: '/',
       htmlClass: 'page-home',
-      content: homePage(ctx, { posts, categories, profile }),
+      content: homePage(ctx, { posts, profile }),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebSite',

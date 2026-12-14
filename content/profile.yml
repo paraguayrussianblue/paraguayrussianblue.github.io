@@ -17,15 +17,6 @@ links:
 
 contactMessage: 채용, 협업, 글에 대한 의견 모두 환영합니다.
 
-# 숫자 하이라이트 — {posts} 는 글 수, {categories} 는 주제 수로 자동 치환됩니다.
-highlights:
-  - value: "{posts}"
-    label: 작성한 글
-  - value: "{categories}"
-    label: 다루는 주제
-  - value: "5+"
-    label: 컴퓨터공학을 공부한 기간
-
 skills:
   - group: Language
     items: [C++, Python, Java, Dart, JavaScript, OCaml]

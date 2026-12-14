@@ -165,7 +165,7 @@ ${mobileMenu}
 }
 
 function footer(ctx, page) {
-  const { site, categories, githubUrl, year } = ctx;
+  const { site, allCategories: categories, githubUrl, year } = ctx; // 푸터도 글이 없는 카테고리까지 모두 표시
   const crumbs = page.breadcrumbs || [];
   const connect = [
     githubUrl && { label: 'GitHub', href: githubUrl, external: true },

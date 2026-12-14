@@ -78,17 +78,17 @@ export function aboutPage(ctx, { profile, posts, categories }) {
 </section>`;
 
   const highlights = list(profile.highlights).length
-    ? html`<section class="section section-alt" aria-label="한눈에 보기">
+    ? (alt) => html`<section class="section${alt}" aria-label="한눈에 보기">
   <div class="container">
     <ul class="highlight-grid">${list(profile.highlights).map(
       (h, i) => html`<li class="highlight reveal" style="--delay:${i * 0.06}s"><span class="highlight-value">${esc(fill(h.value))}</span><span class="highlight-label">${esc(fill(h.label))}</span></li>`,
     )}</ul>
   </div>
 </section>`
-    : '';
+    : null;
 
   const skills = list(profile.skills).length
-    ? html`<section class="section" aria-labelledby="skills-title">
+    ? (alt) => html`<section class="section${alt}" aria-labelledby="skills-title">
   <div class="container">
     <div class="reveal">${headline('기술 스택', '', { id: 'skills-title' })}</div>
     <div class="skill-grid">${list(profile.skills).map(
@@ -99,7 +99,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
     )}</div>
   </div>
 </section>`
-    : '';
+    : null;
 
   const timeline = (items) =>
     html`<ol class="timeline">${items.map(
@@ -116,16 +116,16 @@ export function aboutPage(ctx, { profile, posts, categories }) {
     )}</ol>`;
 
   const experience = list(profile.experience).length
-    ? html`<section class="section section-alt" aria-labelledby="exp-title">
+    ? (alt) => html`<section class="section${alt}" aria-labelledby="exp-title">
   <div class="container">
     <div class="reveal">${headline('경력', '', { id: 'exp-title' })}</div>
     ${timeline(list(profile.experience))}
   </div>
 </section>`
-    : '';
+    : null;
 
   const projects = list(profile.projects).length
-    ? html`<section class="section" aria-labelledby="projects-title">
+    ? (alt) => html`<section class="section${alt}" aria-labelledby="projects-title">
   <div class="container">
     <div class="reveal">${headline('프로젝트', '', { id: 'projects-title' })}</div>
     <div class="project-grid">${list(profile.projects).map(
@@ -140,42 +140,45 @@ export function aboutPage(ctx, { profile, posts, categories }) {
     )}</div>
   </div>
 </section>`
-    : '';
+    : null;
 
   const education = list(profile.education).length
-    ? html`<section class="section section-alt" aria-labelledby="edu-title">
+    ? (alt) => html`<section class="section${alt}" aria-labelledby="edu-title">
   <div class="container">
     <div class="reveal">${headline('학력 · 자격', '', { id: 'edu-title' })}</div>
     ${timeline(list(profile.education))}
   </div>
 </section>`
-    : '';
+    : null;
 
   const writing = posts.length
-    ? html`<section class="section" aria-labelledby="writing-title">
+    ? (alt) => html`<section class="section${alt}" aria-labelledby="writing-title">
   <div class="container">
     <div class="reveal">${headline('최근에 쓴 글', '', { id: 'writing-title' })}</div>
     <ul class="card-grid">${posts.slice(0, 3).map((p) => html`<li>${postCard(p)}</li>`)}</ul>
   </div>
 </section>`
-    : '';
+    : null;
 
   const contact = buttons.length
-    ? html`<section class="tile tile-dark tile-contact c-indigo" aria-labelledby="contact-title">
-  <div class="tile-content reveal">
-    <p class="tile-eyebrow">Contact</p>
-    <h2 class="tile-title" id="contact-title">${esc(profile.contactMessage || '채용, 협업, 글에 대한 의견 모두 환영합니다.')}</h2>
-    <div class="cta-row">${buttons}</div>
+    ? html`<section class="section section-contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact-card reveal">
+      <p class="contact-eyebrow">Contact</p>
+      <h2 class="contact-title" id="contact-title">${esc(profile.contactMessage || '채용, 협업, 글에 대한 의견 모두 환영합니다.')}</h2>
+      <div class="cta-row">${buttons}</div>
+    </div>
   </div>
 </section>`
     : '';
 
+  // 흰 배경 / 회색 배경을 번갈아 쓰되, 실제로 있는 섹션만 기준으로 정합니다.
+  // (히어로가 흰색이므로 첫 섹션은 회색부터. 상자 색은 CSS 에서 배경과 반대로 맞춥니다.)
+  const bands = [highlights, skills, experience, projects, education, writing]
+    .filter(Boolean)
+    .map((band, i) => band(i % 2 === 0 ? ' section-alt' : ''));
+
   return html`${hero}
-${highlights}
-${skills}
-${experience}
-${projects}
-${education}
-${writing}
+${bands}
 ${contact}`;
 }

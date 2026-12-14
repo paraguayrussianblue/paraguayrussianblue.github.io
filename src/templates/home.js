@@ -4,8 +4,8 @@ import { esc, html } from '../lib/utils.js';
 import { icons } from './icons.js';
 import { appIcon, categoryUrl, gradientLines, headline, postCard } from './components.js';
 
-export function homePage(ctx, { posts, categories, profile }) {
-  const { site } = ctx;
+export function homePage(ctx, { posts, profile }) {
+  const { site, allCategories } = ctx; // 터미널과 주제 목록은 글이 없는 카테고리까지 모두 표시
   const shelf = posts.slice(0, site.homeShelfCount || 10);
   const name = profile.name || site.author.name;
 
@@ -17,9 +17,9 @@ export function homePage(ctx, { posts, categories, profile }) {
       ${prompt('whoami')}
       <p class="term-out">${esc(name)}${profile.role ? html` <span class="term-dim">· ${esc(profile.role)}</span>` : ''}</p>
       ${
-        categories.length
+        allCategories.length
           ? html`${prompt('ls topics/')}
-      <p class="term-out term-dirs">${categories.map(
+      <p class="term-out term-dirs">${allCategories.map(
         (c) => html`<a class="term-dir c-${c.color}" href="${categoryUrl(c.name)}">${esc(c.name)}/</a>`,
       )}</p>`
           : ''
@@ -71,17 +71,18 @@ export function homePage(ctx, { posts, categories, profile }) {
 </section>`
     : '';
 
-  const topics = categories.length
+  // 주제 목록도 글이 없는 카테고리까지 모두 표시
+  const topics = allCategories.length
     ? html`<section class="section" aria-labelledby="topics-title">
   <div class="container">
     <div class="reveal">${headline('주제별로 둘러보기', '', { id: 'topics-title' })}</div>
     <ul class="topic-grid">
-      ${categories.map(
+      ${allCategories.map(
         (c, i) => html`<li class="reveal" style="--delay:${(i % 4) * 0.06}s"><a class="topic c-${c.color}" href="${categoryUrl(c.name)}">
         ${appIcon(c.icon)}
         <span class="topic-name">${esc(c.name)}</span>
-        <span class="topic-count">${c.description ? `${esc(c.description)} · ` : ''}글 ${c.count}편</span>
-        <span class="topic-latest">최근 · ${esc(c.latest.title)}</span>
+        <span class="topic-count">${c.description ? `${esc(c.description)} · ` : ''}<span class="nowrap">글 ${c.count}편</span></span>
+        <span class="topic-latest">${c.latest ? `최근 · ${esc(c.latest.title)}` : '아직 글이 없습니다'}</span>
       </a></li>`,
       )}
     </ul>
