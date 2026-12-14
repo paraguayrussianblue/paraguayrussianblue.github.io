@@ -118,16 +118,19 @@ function globalNav(ctx, page) {
                 categories.length
                   ? html`<p class="gn-flyout-label">카테고리</p>
               <ul class="gn-flyout-cats">${categories.map(
-                (c) => html`<li>
-                  <a class="gn-flyout-cat" href="${categoryUrl(c.name)}">
+                (c) => html`<li class="gn-flyout-cat-item${c.subcategories.length ? ' has-sub' : ''}" data-flyout-cat>
+                  <a class="gn-flyout-cat" href="${categoryUrl(c.name)}"${c.subcategories.length ? ' aria-haspopup="true"' : ''}>
                     <span class="gn-flyout-cat-text"><span class="gn-flyout-cat-name">${esc(c.name)}</span>${c.description ? html`<span class="gn-flyout-cat-desc">${esc(c.description)}</span>` : ''}</span>
                     <span class="gn-flyout-count">${c.count}</span>
+                    ${c.subcategories.length ? icons.chevronRight({ size: 14, cls: 'gn-flyout-cat-arrow' }) : ''}
                   </a>
                   ${
                     c.subcategories.length
-                      ? html`<ul class="gn-flyout-subs">${c.subcategories.map(
-                          (s) => html`<li><a class="gn-flyout-sub" href="${categoryUrl(c.name, s.name)}"><span>${esc(s.name)}</span><span class="gn-flyout-count">${s.count}</span></a></li>`,
-                        )}</ul>`
+                      ? html`<div class="gn-flyout-side" aria-label="${esc(c.name)} 하위 카테고리">
+                    <ul class="gn-flyout-side-panel">${c.subcategories.map(
+                      (s) => html`<li><a class="gn-flyout-sub" href="${categoryUrl(c.name, s.name)}"><span>${esc(s.name)}</span><span class="gn-flyout-count">${s.count}</span></a></li>`,
+                    )}</ul>
+                  </div>`
                       : ''
                   }
                 </li>`,

@@ -515,9 +515,8 @@ html.page-post .gn.is-open { position: sticky; } /* 글 상세에서 스크롤 �
   transform: translate(-50%, 0);
   transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s;
 }
-.gn-flyout-panel {
-  max-height: calc(100dvh - var(--nav-h) - 24px);
-  overflow-y: auto;
+.gn-flyout-panel,
+.gn-flyout-side-panel {
   padding: 8px;
   border-radius: var(--r-md);
   background: var(--flyout-bg);
@@ -543,11 +542,32 @@ html.page-post .gn.is-open { position: sticky; } /* 글 상세에서 스크롤 �
 .gn-flyout-sub:hover,
 .gn-flyout-sub:focus-visible { background: var(--fill); text-decoration: none; outline: none; }
 .gn-flyout-cats { margin: 0; padding: 0; list-style: none; }
-/* 하위 카테고리: 상위 항목 아래 들여쓰기 + 왼쪽 안내선 */
-.gn-flyout-subs { margin: 0 0 4px 20px; padding: 0 0 0 8px; border-left: 1px solid var(--hairline-soft); }
-.gn-flyout-sub { justify-content: space-between; padding: 6px 10px; font-size: 13px; color: var(--text-2); }
-.gn-flyout-sub:hover,
-.gn-flyout-sub:focus-visible { color: var(--text); }
+/* 하위 카테고리: 카테고리에 마우스를 올리면 옆에 펼쳐지는 작은 카드 */
+.gn-flyout-cat-item { position: relative; }
+.gn-flyout-cat-arrow { flex-shrink: 0; margin-left: -4px; color: var(--text-3); transition: transform 0.16s var(--ease); }
+.gn-flyout-cat-item.is-flip .gn-flyout-cat-arrow { transform: rotate(180deg); } /* 왼쪽으로 펼칠 때는 화살표도 왼쪽 */
+.gn-flyout-cat-item:not(.has-sub) .gn-flyout-cat { padding-right: 36px; } /* 화살표 자리만큼 비워 글 수 줄 맞춤 */
+.gn-flyout-cat-item.is-active > .gn-flyout-cat { background: var(--fill); }
+.gn-flyout-side {
+  position: absolute;
+  top: -8px;
+  left: 100%;
+  width: 220px;
+  padding-left: 12px; /* 카드 사이 틈에서도 마우스가 빠지지 않도록 */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.14s var(--ease), transform 0.14s var(--ease), visibility 0s linear 0.14s;
+}
+/* 오른쪽 공간이 모자라면 왼쪽으로 펼치기 (JS 가 is-flip 을 붙임) */
+.gn-flyout-cat-item.is-flip .gn-flyout-side { left: auto; right: 100%; padding-left: 0; padding-right: 12px; transform: translateX(4px); }
+.gn-flyout-cat-item.is-active .gn-flyout-side {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s;
+}
+.gn-flyout-sub { justify-content: space-between; font-size: 14px; font-weight: 500; }
 .gn-flyout-cat-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .gn-flyout-cat-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
 .gn-flyout-cat-desc { overflow: hidden; font-size: 12px; line-height: 1.4; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }

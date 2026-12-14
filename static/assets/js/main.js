@@ -85,6 +85,7 @@
   const searchResults = $('[data-search-results]');
   let openName = null;
   let closeToc = () => {};
+  let resetFlyoutCats = () => {};
 
   function setExpanded(name, value) {
     if (name === 'flyout') flyoutButton?.setAttribute('aria-expanded', String(value));
@@ -117,7 +118,8 @@
     curtain?.classList.remove('is-visible');
     setExpanded(name, false);
     root.classList.remove('is-locked');
-    if (name === 'menu') setTimeout(() => resetPanels(), 320); // 닫히는 애니메이션이 끝난 뒤 첫 화면으로
+    if (name === 'menu') setTimeout(() => resetPanels(), 320);
+    if (name === 'flyout') resetFlyoutCats(); // 닫히는 애니메이션이 끝난 뒤 첫 화면으로
     return name;
   }
 
@@ -141,6 +143,48 @@
       else clearTimeout(timer);
     });
     flyoutButton?.addEventListener('click', () => (openName === 'flyout' ? closePanel() : openPanel('flyout')));
+    // 카테고리에 마우스를 올리면 옆에 하위 카테고리 펼치기.
+    // 하위 메뉴로 대각선으로 이동하다 다른 카테고리를 스쳐도 바로 바뀌지 않도록 살짝 기다립니다.
+    const catItems = $$('[data-flyout-cat]', flyoutItem);
+    let activeCat = null;
+    let catTimer;
+    const setActiveCat = (item) => {
+      if (activeCat === item) return;
+      activeCat?.classList.remove('is-active');
+      activeCat = item;
+      if (!item) return;
+      item.classList.add('is-active');
+    };
+    // 오른쪽 공간이 모자란 하위 메뉴는 왼쪽으로 펼치기 (화살표 방향도 함께 바뀜).
+    // 메뉴를 열 때 미리 재 두어서, 마우스를 올리기 전부터 화살표가 맞는 방향을 가리키게 합니다.
+    const updateFlips = () =>
+      catItems.forEach((item) => {
+        const side = $('.gn-flyout-side', item);
+        if (!side) return;
+        item.classList.remove('is-flip');
+        if (side.getBoundingClientRect().right > innerWidth - 8) item.classList.add('is-flip');
+      });
+    flyoutItem.addEventListener('mouseenter', updateFlips);
+    flyoutItem.addEventListener('focusin', updateFlips);
+    addEventListener('resize', updateFlips);
+    catItems.forEach((item) =>
+      item.addEventListener('mouseenter', () => {
+        clearTimeout(catTimer);
+        catTimer = setTimeout(() => setActiveCat(item), activeCat ? 140 : 0);
+      }),
+    );
+    // '모든 글 보기'로 올라가면 펼친 하위 메뉴 닫기
+    $('.gn-flyout-all', flyoutItem)?.addEventListener('mouseenter', () => {
+      clearTimeout(catTimer);
+      catTimer = setTimeout(() => setActiveCat(null), 140);
+    });
+    // 키보드: Tab 으로 카테고리에 들어오면 그 하위 메뉴를 펼치기
+    catItems.forEach((item) => item.addEventListener('focusin', () => setActiveCat(item)));
+    resetFlyoutCats = () => {
+      clearTimeout(catTimer);
+      setActiveCat(null);
+    };
+    flyoutItem.addEventListener('mouseleave', resetFlyoutCats);
     // 드롭다운 바깥을 누르면 닫기 (커튼이 없으므로 직접 처리)
     document.addEventListener('click', (e) => {
       if (openName === 'flyout' && !flyoutItem.contains(e.target)) closePanel();
