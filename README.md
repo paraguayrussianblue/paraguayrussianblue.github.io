@@ -3,7 +3,7 @@
 템플릿이나 테마 없이 직접 만든 기술 블로그입니다.
 Node.js로 작성한 작은 정적 사이트 생성기가 Markdown 글을 HTML로 만들고, GitHub Actions가 GitHub Pages에 배포합니다.
 
-👉 https://paraguayrussianblue.github.io
+https://paraguayrussianblue.github.io
 
 **사용 기술** — Node.js · markdown-it · highlight.js · Vanilla JS/CSS · GitHub Actions · GitHub Pages
 
