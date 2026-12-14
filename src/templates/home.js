@@ -47,11 +47,6 @@ export function homePage(ctx, { posts, categories, profile }) {
         <a class="button" href="/posts/">글 읽으러 가기</a>
         <a class="button button-secondary" href="/about/">소개 보기</a>
       </div>
-      ${
-        posts.length
-          ? html`<p class="hero-stats reveal" style="--delay:.32s">글 ${posts.length}편<span aria-hidden="true">·</span>주제 ${categories.length}개<span aria-hidden="true">·</span>최근 업데이트 ${posts[0].dateText}</p>`
-          : ''
-      }
     </div>
     ${terminal}
   </div>
