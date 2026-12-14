@@ -5,10 +5,10 @@ import { absolutizeUrls, esc, html, rfc822, truncate } from '../lib/utils.js';
 export function notFoundPage() {
   return html`<section class="notfound">
   <div class="container">
-    <p class="notfound-code reveal" aria-hidden="true">404</p>
-    <h1 class="notfound-title reveal" style="--delay:.08s">페이지를 찾을 수 없습니다.</h1>
-    <p class="notfound-text reveal" style="--delay:.16s">주소가 바뀌었거나 삭제된 글일 수 있습니다. 검색으로 찾아보세요.</p>
-    <div class="cta-row reveal" style="--delay:.24s">
+    <p class="notfound-code" aria-hidden="true">404</p>
+    <h1 class="notfound-title">페이지를 찾을 수 없습니다.</h1>
+    <p class="notfound-text">주소가 바뀌었거나 삭제된 글일 수 있습니다. 검색으로 찾아보세요.</p>
+    <div class="cta-row">
       <button type="button" class="button" data-search-open>블로그 검색</button>
       <a class="button button-secondary" href="/">홈으로</a>
     </div>

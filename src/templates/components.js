@@ -9,18 +9,14 @@ export const tagUrl = (name) => `/posts/?tag=${encodeURIComponent(name)}`;
 /** 앱 아이콘 모양의 카테고리 아이콘 */
 export const appIcon = (icon, cls = '') => html`<span class="app-icon${cls ? ` ${cls}` : ''}" aria-hidden="true">${esc(icon)}</span>`;
 
-/** 썸네일이 있으면 이미지, 없으면 카테고리 색으로 만든 커버 */
-export function cover(post, { size = 'md', eager = false } = {}) {
-  if (post.thumbnail) {
-    return html`<div class="cover cover--image"><img src="${esc(post.thumbnail)}" alt="" ${eager ? '' : 'loading="lazy" '}decoding="async"></div>`;
-  }
-  return html`<div class="cover cover--${size} c-${post.color}">${appIcon(post.icon)}</div>`;
-}
+/** 썸네일 이미지 커버 */
+export const cover = (post, { eager = false } = {}) =>
+  html`<div class="cover"><img src="${esc(post.thumbnail)}" alt="" ${eager ? '' : 'loading="lazy" '}decoding="async"></div>`;
 
-/** 글 카드 (그리드/선반 공용) */
+/** 글 카드 (그리드/선반 공용). 썸네일이 없으면 커버 없이 글자만 있는 카드가 되고, 요약을 더 길게 보여 줍니다. */
 export function postCard(post, { level = 3, eager = false } = {}) {
-  return html`<a class="card c-${post.color}" href="${post.url}">
-  <div class="card-media">${cover(post, { eager })}</div>
+  return html`<a class="card c-${post.color}${post.thumbnail ? '' : ' card--text'}" href="${post.url}">
+  ${post.thumbnail ? html`<div class="card-media">${cover(post, { eager })}</div>` : ''}
   <div class="card-body">
     <p class="card-eyebrow">${esc(post.categoryLabel)}</p>
     <h${level} class="card-title">${esc(post.title)}</h${level}>

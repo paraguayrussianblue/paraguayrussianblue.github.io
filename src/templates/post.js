@@ -37,14 +37,14 @@ export function postPage(ctx, { post, related, profile }) {
   const article = html`<article class="post c-${post.color}" data-article>
   <header class="post-header" id="top">
     <div class="post-container">
-      <p class="post-eyebrow reveal"><a class="post-category" href="${categoryUrl(post.category)}">${esc(post.category)}</a><span aria-hidden="true">·</span>${
+      <p class="post-eyebrow"><a class="post-category" href="${categoryUrl(post.category)}">${esc(post.category)}</a><span aria-hidden="true">·</span>${
         post.subcategory
           ? html`<a class="post-category" href="${categoryUrl(post.category, post.subcategory)}">${esc(post.subcategory)}</a><span aria-hidden="true">·</span>`
           : ''
       }<time datetime="${post.iso}">${post.dateText}</time></p>
-      <h1 class="post-title reveal" style="--delay:.06s">${esc(post.title)}</h1>
-      ${post.hasDescription ? html`<p class="post-lede reveal" style="--delay:.12s">${esc(post.description)}</p>` : ''}
-      <div class="post-meta reveal" style="--delay:.18s">
+      <h1 class="post-title">${esc(post.title)}</h1>
+      ${post.hasDescription ? html`<p class="post-lede">${esc(post.description)}</p>` : ''}
+      <div class="post-meta">
         <a class="avatar" href="/about/" aria-label="${esc(author)} 소개">${avatar}</a>
         <div>
           <a class="post-author" href="/about/">${esc(author)}</a>
@@ -56,7 +56,7 @@ export function postPage(ctx, { post, related, profile }) {
 
   ${
     post.thumbnail && post.showCover
-      ? html`<figure class="post-hero reveal"><img src="${esc(post.thumbnail)}" alt="" decoding="async"></figure>`
+      ? html`<figure class="post-hero"><img src="${esc(post.thumbnail)}" alt="" decoding="async"></figure>`
       : ''
   }
 

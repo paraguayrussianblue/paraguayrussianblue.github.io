@@ -70,10 +70,10 @@ export function aboutPage(ctx, { profile, posts, categories }) {
 
   const hero = html`<section class="about-hero">
   <div class="container">
-    <div class="about-visual reveal">${avatar}</div>
-    <h1 class="about-name reveal" style="--delay:.06s">${esc(name)}</h1>
-    ${profile.role ? html`<p class="about-role reveal" style="--delay:.1s">${esc(profile.role)}</p>` : ''}
-    ${rows.length ? html`<dl class="profile-card reveal" style="--delay:.16s">${rows}</dl>` : ''}
+    <div class="about-visual">${avatar}</div>
+    <h1 class="about-name">${esc(name)}</h1>
+    ${profile.role ? html`<p class="about-role">${esc(profile.role)}</p>` : ''}
+    ${rows.length ? html`<dl class="profile-card">${rows}</dl>` : ''}
   </div>
 </section>`;
 
@@ -81,7 +81,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
     ? (alt) => html`<section class="section${alt}" aria-label="한눈에 보기">
   <div class="container">
     <ul class="highlight-grid">${list(profile.highlights).map(
-      (h, i) => html`<li class="highlight reveal" style="--delay:${i * 0.06}s"><span class="highlight-value">${esc(fill(h.value))}</span><span class="highlight-label">${esc(fill(h.label))}</span></li>`,
+      (h) => html`<li class="highlight"><span class="highlight-value">${esc(fill(h.value))}</span><span class="highlight-label">${esc(fill(h.label))}</span></li>`,
     )}</ul>
   </div>
 </section>`
@@ -90,9 +90,9 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const skills = list(profile.skills).length
     ? (alt) => html`<section class="section${alt}" aria-labelledby="skills-title">
   <div class="container">
-    <div class="reveal">${headline('기술 스택', '', { id: 'skills-title' })}</div>
+    <div>${headline('기술 스택', '', { id: 'skills-title' })}</div>
     <div class="skill-grid">${list(profile.skills).map(
-      (s, i) => html`<div class="skill-card reveal" style="--delay:${(i % 3) * 0.06}s">
+      (s) => html`<div class="skill-card">
       <h3>${esc(text(s.group))}</h3>
       <ul class="pill-list">${texts(s.items).map((it) => html`<li class="pill">${esc(it)}</li>`)}</ul>
     </div>`,
@@ -103,7 +103,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
 
   const timeline = (items) =>
     html`<ol class="timeline">${items.map(
-      (e) => html`<li class="timeline-item reveal">
+      (e) => html`<li class="timeline-item">
       <p class="timeline-period">${esc(text(e.period || ''))}</p>
       <div class="timeline-main">
         <h3 class="timeline-title">${esc(text(e.title || ''))}</h3>
@@ -118,7 +118,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const experience = list(profile.experience).length
     ? (alt) => html`<section class="section${alt}" aria-labelledby="exp-title">
   <div class="container">
-    <div class="reveal">${headline('경력', '', { id: 'exp-title' })}</div>
+    <div>${headline('경력', '', { id: 'exp-title' })}</div>
     ${timeline(list(profile.experience))}
   </div>
 </section>`
@@ -127,9 +127,9 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const projects = list(profile.projects).length
     ? (alt) => html`<section class="section${alt}" aria-labelledby="projects-title">
   <div class="container">
-    <div class="reveal">${headline('프로젝트', '', { id: 'projects-title' })}</div>
+    <div>${headline('프로젝트', '', { id: 'projects-title' })}</div>
     <div class="project-grid">${list(profile.projects).map(
-      (p, i) => html`<article class="project reveal" style="--delay:${(i % 2) * 0.08}s">
+      (p) => html`<article class="project">
       ${p.period ? html`<p class="project-period">${esc(text(p.period))}</p>` : ''}
       <h3 class="project-name">${esc(text(p.name))}</h3>
       ${p.description ? html`<p class="project-desc">${esc(text(p.description))}</p>` : ''}
@@ -145,7 +145,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const education = list(profile.education).length
     ? (alt) => html`<section class="section${alt}" aria-labelledby="edu-title">
   <div class="container">
-    <div class="reveal">${headline('학력 · 자격', '', { id: 'edu-title' })}</div>
+    <div>${headline('학력 · 자격', '', { id: 'edu-title' })}</div>
     ${timeline(list(profile.education))}
   </div>
 </section>`
@@ -154,7 +154,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const writing = posts.length
     ? (alt) => html`<section class="section${alt}" aria-labelledby="writing-title">
   <div class="container">
-    <div class="reveal">${headline('최근에 쓴 글', '', { id: 'writing-title' })}</div>
+    <div>${headline('최근에 쓴 글', '', { id: 'writing-title' })}</div>
     <ul class="card-grid">${posts.slice(0, 3).map((p) => html`<li>${postCard(p)}</li>`)}</ul>
   </div>
 </section>`
@@ -163,7 +163,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const contact = buttons.length
     ? html`<section class="section section-contact" aria-labelledby="contact-title">
   <div class="container">
-    <div class="contact-card reveal">
+    <div class="contact-card">
       <p class="contact-eyebrow">Contact</p>
       <h2 class="contact-title" id="contact-title">${esc(profile.contactMessage || '채용, 협업, 글에 대한 의견 모두 환영합니다.')}</h2>
       <div class="cta-row">${buttons}</div>

@@ -376,23 +376,6 @@
     });
   }
 
-  /* ── 스크롤 등장 애니메이션 ─────────────────────────────── */
-  const reveals = $$('.reveal');
-  if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      },
-      { rootMargin: '0px 0px -6% 0px' },
-    );
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add('is-visible'));
-  }
 
   /* ── 가로 선반 ─────────────────────────────────────────── */
   $$('[data-shelf]').forEach((shelf) => {

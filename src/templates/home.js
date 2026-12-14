@@ -2,7 +2,7 @@
 
 import { esc, html } from '../lib/utils.js';
 import { icons } from './icons.js';
-import { appIcon, categoryUrl, gradientLines, headline, postCard } from './components.js';
+import { categoryUrl, gradientLines, headline, postCard } from './components.js';
 
 export function homePage(ctx, { posts, profile }) {
   const { site, allCategories } = ctx; // 터미널과 주제 목록은 글이 없는 카테고리까지 모두 표시
@@ -11,7 +11,7 @@ export function homePage(ctx, { posts, profile }) {
 
   // 오른쪽 터미널 카드: 소개 · 주제 폴더 · 최근 글 로그
   const prompt = (cmd) => html`<p class="term-line"><span class="term-prompt">~ $</span> ${cmd}</p>`;
-  const terminal = html`<div class="hero-term reveal" style="--delay:.2s">
+  const terminal = html`<div class="hero-term intro" style="--delay:.1s">
     <div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><p>kihyun.log — zsh</p></div>
     <div class="term-body">
       ${prompt('whoami')}
@@ -39,10 +39,10 @@ export function homePage(ctx, { posts, profile }) {
   const hero = html`<section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      ${site.hero.eyebrow ? html`<p class="hero-eyebrow reveal">${esc(site.hero.eyebrow)}</p>` : ''}
-      <h1 class="hero-title reveal" style="--delay:.08s">${gradientLines(site.hero.title)}</h1>
-      <p class="hero-subtitle reveal" style="--delay:.16s">${esc(site.hero.subtitle)}</p>
-      <div class="cta-row reveal" style="--delay:.24s">
+      ${site.hero.eyebrow ? html`<p class="hero-eyebrow intro">${esc(site.hero.eyebrow)}</p>` : ''}
+      <h1 class="hero-title intro" style="--delay:.04s">${gradientLines(site.hero.title)}</h1>
+      <p class="hero-subtitle intro" style="--delay:.08s">${esc(site.hero.subtitle)}</p>
+      <div class="cta-row intro" style="--delay:.12s">
         <a class="button" href="/posts/">글 읽으러 가기</a>
         <a class="button button-secondary" href="/about/">소개 보기</a>
       </div>
@@ -57,7 +57,7 @@ export function homePage(ctx, { posts, profile }) {
 
   const shelfSection = shelf.length
     ? html`<section class="section section-alt" aria-labelledby="shelf-title">
-  <div class="container reveal">${headline('최근 글', '', { id: 'shelf-title' })}</div>
+  <div class="container">${headline('최근 글', '', { id: 'shelf-title' })}</div>
   <div class="shelf" data-shelf>
     <ul class="shelf-track" data-shelf-track>
       ${shelf.map((p) => html`<li class="shelf-item">${postCard(p)}</li>`)}
@@ -75,11 +75,10 @@ export function homePage(ctx, { posts, profile }) {
   const topics = allCategories.length
     ? html`<section class="section" aria-labelledby="topics-title">
   <div class="container">
-    <div class="reveal">${headline('주제별로 둘러보기', '', { id: 'topics-title' })}</div>
+    <div>${headline('주제별로 둘러보기', '', { id: 'topics-title' })}</div>
     <ul class="topic-grid">
       ${allCategories.map(
-        (c, i) => html`<li class="reveal" style="--delay:${(i % 4) * 0.06}s"><a class="topic c-${c.color}" href="${categoryUrl(c.name)}">
-        ${appIcon(c.icon)}
+        (c) => html`<li><a class="topic c-${c.color}" href="${categoryUrl(c.name)}">
         <span class="topic-name">${esc(c.name)}</span>
         <span class="topic-count">${c.description ? `${esc(c.description)} · ` : ''}<span class="nowrap">글 ${c.count}편</span></span>
         <span class="topic-latest">${c.latest ? `최근 · ${esc(c.latest.title)}` : '아직 글이 없습니다'}</span>

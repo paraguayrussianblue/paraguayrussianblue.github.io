@@ -26,7 +26,7 @@ export function archivePage(ctx, { posts, categories, tags }) {
     );
 
   return html`<section class="page-header">
-  <div class="container reveal">${headline('모든 글', '', { tag: 'h1', cls: 'page-title' })}</div>
+  <div class="container">${headline('모든 글', '', { tag: 'h1', cls: 'page-title' })}</div>
 </section>
 
 <section class="section section-alt section-archive">
