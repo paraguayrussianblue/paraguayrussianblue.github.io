@@ -300,6 +300,7 @@ code, kbd, pre { font-family: var(--font-mono); }
 .cover .app-icon { position: relative; transition: transform 0.5s var(--ease); }
 .cover--md .app-icon { width: 76px; font-size: 34px; }
 .cover--lg .app-icon { width: 180px; font-size: 82px; }
+.cover--image::before { content: none; }
 .cover--image img { width: 100%; height: 100%; object-fit: cover; }
 
 /* 카드 */
