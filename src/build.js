@@ -34,6 +34,8 @@ async function build() {
   const md = createMarkdown(site);
   const posts = loadPosts({ dir: path.join(ROOT, 'content', 'posts'), md, site, includeDrafts });
   const categories = collectCategories(posts, site);
+  // 상단 메뉴와 /posts/ 필터에는 site.config.js 의 카테고리·하위 카테고리를 글이 없어도 모두 보여줍니다.
+  const allCategories = collectCategories(posts, site, { includeEmpty: true });
   const tags = collectTags(posts);
 
   // 1) 출력 폴더 초기화 + 정적 파일 복사
@@ -60,6 +62,7 @@ async function build() {
     dev,
     year: new Date().getFullYear(),
     categories,
+    allCategories,
     recent: posts.slice(0, 5),
     assets: { css: versioned('assets/css/main.css'), js: versioned('assets/js/main.js') },
     githubUrl: site.author.github ? `https://github.com/${site.author.github}` : '',
@@ -105,7 +108,7 @@ async function build() {
       path: '/posts/',
       htmlClass: 'page-archive',
       breadcrumbs: [{ label: '모든 글' }],
-      content: archivePage(ctx, { posts, categories, tags }),
+      content: archivePage(ctx, { posts, categories: allCategories, tags }),
     }),
   );
 

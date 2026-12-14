@@ -60,21 +60,82 @@ ${
 }
 
 function globalNav(ctx, page) {
-  const { site, categories, recent, githubUrl } = ctx;
+  const { site, allCategories: categories, recent, githubUrl } = ctx;
+  const postCount = categories.reduce((sum, c) => sum + c.count, 0);
   const current = (href) => (page.path === href || (href !== '/' && page.path.startsWith(href)) ? ' aria-current="page"' : '');
   const quickLinks = html`<p class="gn-flyout-label">빠른 링크</p>
 <ul class="search-quicklinks">${recent.map(
     (p) => html`<li><a href="${p.url}">${icons.arrowRight({ size: 14 })}<span>${esc(p.title)}</span></a></li>`,
   )}</ul>`;
 
+  // 모바일 메뉴: 첫 화면은 카테고리 목록, 하위 카테고리가 있으면 한 단계 더 들어가는 패널
+  const row = ({ label, desc = '', count = null }) =>
+    html`<span class="gn-mobile-text"><span class="gn-mobile-name">${esc(label)}</span>${desc ? html`<span class="gn-mobile-desc">${esc(desc)}</span>` : ''}</span>${
+      count === null ? '' : html`<span class="gn-flyout-count">${count}</span>`
+    }${icons.chevronRight({ size: 16 })}`;
+  const linkRow = (o) => html`<li><a class="gn-mobile-link" href="${o.href}">${row(o)}</a></li>`;
+  const drillRow = (target, o) =>
+    html`<li><button type="button" class="gn-mobile-link" data-panel-open="${target}" aria-controls="${target}">${row(o)}</button></li>`;
+  const panelHead = (back, title) => html`<div class="gn-mobile-head">
+        <button type="button" class="gn-mobile-back" data-panel-back>${icons.chevronLeft({ size: 18 })}<span>${esc(back)}</span></button>
+        <p class="gn-mobile-title">${esc(title)}</p>
+      </div>`;
+  const cats = categories.map((c, i) => ({ ...c, panelId: `gn-panel-cat-${i}` }));
+
+  const mobileMenu = html`<div class="gn-mobile" id="gn-mobile" data-mobile-menu>
+    <div class="gn-mobile-panel is-active" id="gn-panel-root" data-panel>
+      <ul class="gn-mobile-list">${cats.map((c) =>
+        c.subcategories.length
+          ? drillRow(c.panelId, { label: c.name, desc: c.description, count: c.count })
+          : linkRow({ href: categoryUrl(c.name), label: c.name, desc: c.description, count: c.count }),
+      )}</ul>
+    </div>
+    ${cats
+      .filter((c) => c.subcategories.length)
+      .map(
+        (c) => html`<div class="gn-mobile-panel" id="${c.panelId}" data-panel>
+      ${panelHead('뒤로', c.name)}
+      <ul class="gn-mobile-list">${c.subcategories.map((s) => linkRow({ href: categoryUrl(c.name, s.name), label: s.name, count: s.count }))}</ul>
+    </div>`,
+      )}
+  </div>`;
+
   return html`<header class="gn" data-gn>
   <div class="gn-bar">
     <nav class="gn-content" aria-label="글로벌 내비게이션">
       <a class="gn-brand" href="/" aria-label="${esc(site.title)} 홈">${esc(site.title)}</a>
       <ul class="gn-list">
-        <li class="gn-item" data-flyout-item>
+        <li class="gn-item gn-item--dropdown" data-flyout-item>
           <a class="gn-link" href="/posts/"${current('/posts/')}>글</a>
-          <button type="button" class="gn-flyout-trigger" data-flyout-trigger aria-expanded="false" aria-controls="gn-flyout-posts" aria-label="글 메뉴 열기">${icons.chevronDown({ size: 12 })}</button>
+          <button type="button" class="gn-flyout-trigger" data-flyout-trigger aria-expanded="false" aria-controls="gn-flyout-posts" aria-label="카테고리 메뉴 열기">${icons.chevronDown({ size: 14 })}</button>
+          <div class="gn-flyout" id="gn-flyout-posts" data-flyout>
+            <div class="gn-flyout-panel">
+              <a class="gn-flyout-all" href="/posts/">
+                <span>모든 글 보기</span>
+                <span class="gn-flyout-count">${postCount}</span>
+              </a>
+              ${
+                categories.length
+                  ? html`<p class="gn-flyout-label">카테고리</p>
+              <ul class="gn-flyout-cats">${categories.map(
+                (c) => html`<li>
+                  <a class="gn-flyout-cat" href="${categoryUrl(c.name)}">
+                    <span class="gn-flyout-cat-text"><span class="gn-flyout-cat-name">${esc(c.name)}</span>${c.description ? html`<span class="gn-flyout-cat-desc">${esc(c.description)}</span>` : ''}</span>
+                    <span class="gn-flyout-count">${c.count}</span>
+                  </a>
+                  ${
+                    c.subcategories.length
+                      ? html`<ul class="gn-flyout-subs">${c.subcategories.map(
+                          (s) => html`<li><a class="gn-flyout-sub" href="${categoryUrl(c.name, s.name)}"><span>${esc(s.name)}</span><span class="gn-flyout-count">${s.count}</span></a></li>`,
+                        )}</ul>`
+                      : ''
+                  }
+                </li>`,
+              )}</ul>`
+                  : ''
+              }
+            </div>
+          </div>
         </li>
         <li class="gn-item"><a class="gn-link" href="/about/"${current('/about/')}>소개</a></li>
         ${githubUrl ? html`<li class="gn-item"><a class="gn-link" href="${githubUrl}" target="_blank" rel="noopener noreferrer">GitHub</a></li>` : ''}
@@ -82,33 +143,9 @@ function globalNav(ctx, page) {
       <div class="gn-actions">
         <button type="button" class="gn-icon" data-search-open aria-label="검색 ( / )" aria-expanded="false" aria-controls="gn-search">${icons.search({ size: 17 })}</button>
         <button type="button" class="gn-icon" data-theme-toggle aria-label="다크 모드 전환">${icons.moon({ size: 17, cls: 'icon-moon' })}${icons.sun({ size: 17, cls: 'icon-sun' })}</button>
-        <button type="button" class="gn-icon gn-menu-trigger" data-menu-toggle aria-label="메뉴" aria-expanded="false" aria-controls="gn-mobile"><span class="gn-menu-bar"></span><span class="gn-menu-bar"></span></button>
+        <button type="button" class="gn-icon gn-menu-trigger" data-menu-toggle aria-label="메뉴" aria-expanded="false" aria-controls="gn-mobile"><span class="gn-menu-bar"></span><span class="gn-menu-bar"></span><span class="gn-menu-bar"></span></button>
       </div>
     </nav>
-  </div>
-
-  <div class="gn-flyout" id="gn-flyout-posts" data-flyout>
-    <div class="gn-flyout-content">
-      <div class="gn-flyout-group gn-flyout-group--primary" style="--i:0">
-        <p class="gn-flyout-label">카테고리 탐색</p>
-        <ul>
-          <li><a href="/posts/">모든 글</a></li>
-          ${categories.slice(0, 6).map((c) => html`<li><a href="${categoryUrl(c.name)}">${esc(c.name)}</a></li>`)}
-        </ul>
-      </div>
-      <div class="gn-flyout-group" style="--i:1">
-        <p class="gn-flyout-label">최근 글</p>
-        <ul>${recent.map((p) => html`<li><a href="${p.url}">${esc(p.title)}</a></li>`)}</ul>
-      </div>
-      <div class="gn-flyout-group" style="--i:2">
-        <p class="gn-flyout-label">더 보기</p>
-        <ul>
-          <li><a href="/about/">소개</a></li>
-          ${githubUrl ? html`<li><a href="${githubUrl}" target="_blank" rel="noopener noreferrer">GitHub</a></li>` : ''}
-          <li><a href="/feed.xml">RSS 구독</a></li>
-        </ul>
-      </div>
-    </div>
   </div>
 
   <div class="gn-search" id="gn-search" data-search-panel>
@@ -122,22 +159,7 @@ function globalNav(ctx, page) {
     </div>
   </div>
 
-  <div class="gn-mobile" id="gn-mobile" data-mobile-menu>
-    <ul class="gn-mobile-list">
-      <li style="--i:0"><a href="/"${page.path === '/' ? ' aria-current="page"' : ''}>홈</a></li>
-      <li style="--i:1"><a href="/posts/"${current('/posts/')}>모든 글</a></li>
-      <li style="--i:2"><a href="/about/"${current('/about/')}>소개</a></li>
-      ${githubUrl ? html`<li style="--i:3"><a href="${githubUrl}" target="_blank" rel="noopener noreferrer">GitHub</a></li>` : ''}
-    </ul>
-    ${
-      categories.length
-        ? html`<div class="gn-mobile-sub" style="--i:4">
-      <p class="gn-flyout-label">카테고리</p>
-      <ul>${categories.map((c) => html`<li><a href="${categoryUrl(c.name)}">${esc(c.name)} <span>${c.count}</span></a></li>`)}</ul>
-    </div>`
-        : ''
-    }
-  </div>
+${mobileMenu}
 </header>
 <div class="gn-curtain" data-curtain></div>`;
 }

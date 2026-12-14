@@ -132,29 +132,35 @@ export function loadPosts({ dir, md, site, includeDrafts = false }) {
   return posts;
 }
 
-/** 카테고리 목록 (site.config.js 에 적은 순서, 그 밖에는 글 수 많은 순). 글이 있는 카테고리만 포함합니다. */
-export function collectCategories(posts, site) {
+/**
+ * 카테고리 목록 (site.config.js 에 적은 순서, 그 밖에는 글 수 많은 순).
+ * 기본은 글이 있는 카테고리·하위 카테고리만 포함하고, includeEmpty 를 켜면
+ * site.config.js 에 적힌 것은 글이 없어도 (count 0) 포함합니다.
+ */
+export function collectCategories(posts, site, { includeEmpty = false } = {}) {
   const configured = Object.keys(site.categories || {});
   const map = new Map();
-  for (const p of posts) {
-    if (!map.has(p.category)) {
-      const conf = site.categories?.[p.category] || {};
-      const index = configured.indexOf(p.category);
-      map.set(p.category, {
-        name: p.category,
-        color: p.color,
-        icon: p.icon,
+  const ensure = (name) => {
+    if (!map.has(name)) {
+      const conf = site.categories?.[name] || {};
+      const index = configured.indexOf(name);
+      map.set(name, {
+        name,
+        color: conf.color || colorFor(name),
+        icon: conf.icon || initialOf(name),
         description: conf.description || '',
         order: conf.order ?? (index >= 0 ? index : 999),
         subOrder: Array.isArray(conf.subcategories) ? conf.subcategories : [],
         posts: [],
       });
     }
-    map.get(p.category).posts.push(p);
-  }
+    return map.get(name);
+  };
+  if (includeEmpty) configured.forEach(ensure);
+  for (const p of posts) ensure(p.category).posts.push(p);
   return [...map.values()]
     .map(({ subOrder, ...c }) => {
-      const subs = new Map();
+      const subs = new Map(includeEmpty ? subOrder.map((name) => [name, 0]) : []);
       for (const p of c.posts) if (p.subcategory) subs.set(p.subcategory, (subs.get(p.subcategory) || 0) + 1);
       const rank = (name) => (subOrder.includes(name) ? subOrder.indexOf(name) : 999);
       const subcategories = [...subs.entries()]

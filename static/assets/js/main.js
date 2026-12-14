@@ -100,7 +100,7 @@
     if (openName) closePanel();
     openName = name;
     gn.classList.add('is-open', `is-${name}-open`);
-    curtain?.classList.add('is-visible');
+    if (name !== 'flyout') curtain?.classList.add('is-visible'); // 드롭다운은 화면을 가리지 않음
     setExpanded(name, true);
     if (name === 'menu' || (name === 'search' && !desktop.matches)) root.classList.add('is-locked');
     if (name === 'search') {
@@ -117,6 +117,7 @@
     curtain?.classList.remove('is-visible');
     setExpanded(name, false);
     root.classList.remove('is-locked');
+    if (name === 'menu') setTimeout(() => resetPanels(), 320); // 닫히는 애니메이션이 끝난 뒤 첫 화면으로
     return name;
   }
 
@@ -140,6 +141,14 @@
       else clearTimeout(timer);
     });
     flyoutButton?.addEventListener('click', () => (openName === 'flyout' ? closePanel() : openPanel('flyout')));
+    // 드롭다운 바깥을 누르면 닫기 (커튼이 없으므로 직접 처리)
+    document.addEventListener('click', (e) => {
+      if (openName === 'flyout' && !flyoutItem.contains(e.target)) closePanel();
+    });
+    // 키보드로 드롭다운 밖으로 이동하면 닫기
+    flyoutItem.addEventListener('focusout', (e) => {
+      if (openName === 'flyout' && !flyoutItem.contains(e.relatedTarget)) closePanel();
+    });
   }
 
   searchButtons.forEach((b) => b.addEventListener('click', () => (openName === 'search' ? closePanel() : openPanel('search'))));
@@ -148,6 +157,39 @@
     searchButtons[0]?.focus();
   });
   menuButton?.addEventListener('click', () => (openName === 'menu' ? closePanel() : openPanel('menu')));
+  // 모바일 메뉴: 한 단계씩 들어가는 패널 (메뉴 → 글 → 카테고리)
+  const panelStack = [$('#gn-panel-root')].filter(Boolean);
+  const showPanel = (next, prev, forward) => {
+    prev.classList.remove('is-active');
+    prev.classList.toggle('is-behind', forward);
+    next.classList.remove('is-behind');
+    next.classList.add('is-active');
+    next.scrollTop = 0;
+    // 화면 읽기 프로그램·키보드 사용자를 위해 새 패널의 첫 버튼으로 포커스 이동
+    if (document.activeElement?.closest('[data-panel]')) setTimeout(() => $('[data-panel-back], .gn-mobile-link', next)?.focus({ preventScroll: true }), 40);
+  };
+  $$('[data-panel-open]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const next = document.getElementById(button.dataset.panelOpen);
+      if (!next) return;
+      showPanel(next, panelStack.at(-1), true);
+      panelStack.push(next);
+    }),
+  );
+  $$('[data-panel-back]').forEach((button) =>
+    button.addEventListener('click', () => {
+      if (panelStack.length < 2) return;
+      const current = panelStack.pop();
+      showPanel(panelStack.at(-1), current, false);
+    }),
+  );
+  // 메뉴를 닫으면 다음에 열 때 첫 화면부터 보이도록 되돌리기
+  const resetPanels = () => {
+    $$('[data-panel]').forEach((p) => p.classList.remove('is-active', 'is-behind'));
+    panelStack.splice(1);
+    panelStack[0]?.classList.add('is-active');
+  };
+
   curtain?.addEventListener('click', closePanel);
   desktop.addEventListener('change', () => {
     if (openName === 'menu' || openName === 'flyout') closePanel();
