@@ -34,10 +34,10 @@
   <g fill="#6e6e73" font-size="14">
     <text x="84" y="298">content/posts/*.md</text>
     <text x="84" y="318">글과 front matter</text>
-    <text x="374" y="298">markdown-it · highlight.js</text>
-    <text x="374" y="318">HTML·목차·검색 인덱스 생성</text>
-    <text x="664" y="298">HTML · CSS · JS</text>
-    <text x="664" y="318">RSS · sitemap · search.json</text>
+    <text x="374" y="298">markdown-it, highlight.js</text>
+    <text x="374" y="318">HTML, 목차, 검색 인덱스 생성</text>
+    <text x="664" y="298">HTML, CSS, JS</text>
+    <text x="664" y="318">RSS, sitemap, search.json</text>
     <text x="954" y="298">GitHub Actions가</text>
     <text x="954" y="318">빌드 후 자동 배포</text>
   </g>

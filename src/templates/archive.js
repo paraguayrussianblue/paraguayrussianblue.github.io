@@ -1,4 +1,4 @@
-// /posts/ : 모든 글 + 카테고리/태그/검색어 필터 (?category= / ?tag= / ?q=)
+// /posts/ : 모든 글 + 카테고리/태그/검색어 필터 (?category= / ?tag= / ?q=) + 페이지 (?page=, 12편씩)
 
 import { esc, html } from '../lib/utils.js';
 import { categoryUrl, headline, postCard, tagUrl } from './components.js';
@@ -45,6 +45,7 @@ export function archivePage(ctx, { posts, categories, tags }) {
           )}">${postCard(p, { level: 2, eager: i < 6 })}</li>`,
       )}
     </ul>
+    <nav class="pagination" aria-label="글 목록 페이지" data-pagination hidden></nav>
     <p class="empty-state" data-filter-empty${posts.length ? ' hidden' : ''}>조건에 맞는 글이 없습니다.</p>
   </div>
 </section>

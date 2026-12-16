@@ -43,7 +43,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
     ? html`<img class="about-avatar" src="${esc(profile.avatar)}" alt="${esc(name)} 프로필 사진">`
     : appIcon(profile.monogram || initialOf(name), 'app-icon--xl c-indigo');
 
-  // 상단 프로필 카드: GitHub · 이메일 · LinkedIn · 학력
+  // 상단 프로필 카드: GitHub, 이메일, LinkedIn, 학력
   const shortUrl = (url) => String(url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const linkRow = (icon, label, href, shown) =>
     html`<div class="profile-row">
@@ -60,7 +60,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
       <dt>${icons.graduation({ size: 20 })}<span>학력</span></dt>
       <dd><ul class="profile-career">${schools.map(
         (e) => html`<li>
-          <span class="profile-career-title">${esc(text(e.title || ''))}${e.role ? html` · ${esc(text(e.role))}` : ''}</span>
+          <span class="profile-career-title">${esc(text(e.title || ''))}${e.role ? html`, ${esc(text(e.role))}` : ''}</span>
           ${e.period ? html`<span class="profile-career-period">${esc(text(e.period))}</span>` : ''}
         </li>`,
       )}</ul></dd>
@@ -145,7 +145,7 @@ export function aboutPage(ctx, { profile, posts, categories }) {
   const education = list(profile.education).length
     ? (alt) => html`<section class="section${alt}" aria-labelledby="edu-title">
   <div class="container">
-    <div>${headline('학력 · 자격', '', { id: 'edu-title' })}</div>
+    <div>${headline('학력, 자격', '', { id: 'edu-title' })}</div>
     ${timeline(list(profile.education))}
   </div>
 </section>`

@@ -29,12 +29,12 @@ npm run new -- my-post "이미지가 있는 글" --folder
 ```yaml title="front matter"
 ---
 title: "글 제목"           # 필수
-description: "한두 문장 요약" # 목록·검색·공유 미리보기에 사용
+description: "한두 문장 요약" # 목록, 검색, 공유 미리보기에 사용
 date: 2026-12-12          # 필수 (파일명에 날짜가 있으면 생략 가능)
 updated: 2026-12-20       # 선택: 수정일
 category: CS              # 하나만: CS, Essay, Web, Project
 subcategory: 데이터베이스   # 선택: 하위 카테고리 (CS 글에서 사용)
-tags: [Spring, JPA]       # 여러 개
+tags: [Spring, JPA]       # 여러 개: 카테고리 이름과 겹치지 않는 기술/키워드
 thumbnail: ./cover.png    # 선택: 카드와 글 상단 이미지
 draft: true               # 선택: 배포에서 제외 (dev 서버에서는 보임)
 ---

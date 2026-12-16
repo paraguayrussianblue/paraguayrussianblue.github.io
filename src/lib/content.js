@@ -109,7 +109,7 @@ export function loadPosts({ dir, md, site, includeDrafts = false }) {
       updatedIso: updated ? isoDate(updated, site.timezone) : null,
       category,
       subcategory,
-      categoryLabel: subcategory ? `${category} · ${subcategory}` : category,
+      categoryLabel: subcategory ? `${category} / ${subcategory}` : category,
       color: catConf.color || colorFor(category),
       icon: catConf.icon || initialOf(category),
       tags: toList(data.tags),
@@ -125,16 +125,12 @@ export function loadPosts({ dir, md, site, includeDrafts = false }) {
   }
 
   posts.sort((a, b) => b.date - a.date || a.slug.localeCompare(b.slug));
-  posts.forEach((p, i) => {
-    p.newer = posts[i - 1] || null;
-    p.older = posts[i + 1] || null;
-  });
   return posts;
 }
 
 /**
  * 카테고리 목록 (site.config.js 에 적은 순서, 그 밖에는 글 수 많은 순).
- * 기본은 글이 있는 카테고리·하위 카테고리만 포함하고, includeEmpty 를 켜면
+ * 기본은 글이 있는 카테고리, 하위 카테고리만 포함하고, includeEmpty 를 켜면
  * site.config.js 에 적힌 것은 글이 없어도 (count 0) 포함합니다.
  */
 export function collectCategories(posts, site, { includeEmpty = false } = {}) {

@@ -4,7 +4,7 @@ description: "다익스트라 알고리즘에서 우선순위 큐의 top을 꺼�
 date: 2026-12-15
 category: CS
 subcategory: 알고리즘
-tags: [알고리즘, Dijkstra, Graph, C++]
+tags: [Dijkstra, Graph, C++]
 ---
 
 다익스트라 알고리즘을 처음 배우면 코드는 금방 외워집니다. 우선순위 큐에서 거리가 가장 짧은 정점을 꺼내고, 그 정점에서 나가는 간선으로 이웃의 거리를 갱신하는 일을 반복하면 됩니다.

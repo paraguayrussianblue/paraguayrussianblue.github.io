@@ -6,7 +6,7 @@ role: Software Engineer
 monogram: K # 프로필 사진이 없을 때 보일 글자
 avatar: "" # 프로필 사진 경로. 예: /images/profile.jpg (static/images/ 폴더에 넣기)
 
-# 소개 페이지 상단 카드에 GitHub · 이메일 · LinkedIn · 학력 · solved.ac 순서로 보입니다.
+# 소개 페이지 상단 카드에 GitHub, 이메일, LinkedIn, 학력, solved.ac 순서로 보입니다.
 # 비워 두면 site.config.js 의 author 값을 쓰고, 그것도 비어 있으면 숨깁니다.
 links:
   email: dlarlgus0619@khu.ac.kr
@@ -22,11 +22,11 @@ skills:
     items: [C++, Python, Java, Dart, JavaScript, OCaml]
   - group: Backend
     items: [Spring Boot, Spring Data JPA, H2, Node.js, Express, JeroMQ]
-  - group: Frontend · Mobile
+  - group: Frontend / Mobile
     items: [Flutter, HTML, CSS]
-  - group: Test · Build
+  - group: Test / Build
     items: [JUnit 5, AssertJ, Gradle, Maven]
-  - group: Infra · DevOps
+  - group: Infra / DevOps
     items: [Docker, Kubernetes, AWS EC2, Caddy, systemd, GitHub Actions]
 
 # 경력. 비어 있으면 소개 페이지에 경력 섹션이 나타나지 않습니다.
@@ -35,11 +35,11 @@ experience: []
 projects:
   - name: SOLO PARTY
     period: 2026.12
-    description: 2026년 12월 19일 솔로파티 현장에서 쓰는 웹 서비스입니다. 참가자는 QR로 들어와 이름과 휴대폰 뒷번호로 로그인하고, 자리 배치 확인·빙고 미션·추첨까지 한 화면에서 진행합니다.
+    description: 2026년 12월 19일 솔로파티 현장에서 쓰는 웹 서비스입니다. 참가자는 QR로 들어와 이름과 휴대폰 뒷번호로 로그인하고, 자리 배치 확인, 빙고 미션, 추첨까지 한 화면에서 진행합니다.
     points:
       - 관리자가 입장을 열고 닫으면 참가자 화면이 새로고침 없이 바뀌도록 폴링으로 상태 동기화
       - 상대방 QR을 카메라로 스캔해 미션을 인증하는 빙고, 빙고 수에 따른 추첨권과 비복원 추첨 구현
-      - 관리자 페이지에서 참가자·미션·자리 배치 입력, 라운드 진행, 전체 화면 추첨 무대 제공
+      - 관리자 페이지에서 참가자, 미션, 자리 배치 입력, 라운드 진행, 전체 화면 추첨 무대 제공
       - AWS EC2에 systemd로 배포하고 Caddy 리버스 프록시로 HTTPS 적용
     stack: [Java 21, Spring Boot, Spring Data JPA, H2, ZXing, JavaScript, AWS EC2, Caddy]
     links:
@@ -49,8 +49,8 @@ projects:
     period: 2026.12
     description: 템플릿 없이 Node.js로 정적 사이트 생성기를 직접 구현하고, GitHub Actions로 GitHub Pages에 자동 배포합니다.
     points:
-      - Markdown → HTML 변환, 코드 하이라이트, 목차·검색 인덱스·RSS·사이트맵 생성
-      - 외부 라이브러리 없는 클라이언트 스크립트로 검색, 다크 모드, 필터 구현
+      - Markdown → HTML 변환, 코드 하이라이트, 목차, 검색 인덱스, RSS, 사이트맵 생성
+      - 외부 라이브러리 없는 클라이언트 스크립트로 검색, 필터 구현
     stack: [Node.js, markdown-it, highlight.js, GitHub Actions]
     links:
       - label: 소스 코드
@@ -59,9 +59,9 @@ projects:
     period: 2025.06
     description: OCaml과 비슷한 가상의 언어 Fun을 위해 렉서, 파서, 타입 검사기를 단계별로 구현했습니다.
     points:
-      - 예약어·식별자·숫자·연산자를 토큰으로 나누는 렉서
-      - BNF 문법에 따라 함수·타입 선언을 구문 트리로 만드는 파서
-      - 정수·튜플·함수·참조 타입을 검사하는 타입 검사기
+      - 예약어, 식별자, 숫자, 연산자를 토큰으로 나누는 렉서
+      - BNF 문법에 따라 함수, 타입 선언을 구문 트리로 만드는 파서
+      - 정수, 튜플, 함수, 참조 타입을 검사하는 타입 검사기
     stack: [OCaml, dune]
     links:
       - label: Lexer
@@ -74,9 +74,9 @@ projects:
     period: 2025.06
     description: 자바용 ZeroMQ 구현체인 JeroMQ로 분산 메시징 패턴을 하나씩 구현하고, 이를 조합해 서버 없이 동작하는 P2P 채팅 프로그램을 만들었습니다.
     points:
-      - REQ-REP, PUB-SUB, PUSH-PULL, DEALER-ROUTER 패턴별 클라이언트·서버 예제 구현
+      - REQ-REP, PUB-SUB, PUSH-PULL, DEALER-ROUTER 패턴별 클라이언트, 서버 예제 구현
       - DEALER-ROUTER 비동기 서버와 멀티스레드 클라이언트 구현
-      - 같은 네트워크에서 서버를 찾고, 없으면 스스로 이름 서버·사용자 등록·중계 역할을 맡는 P2P 채팅 구현
+      - 같은 네트워크에서 서버를 찾고, 없으면 스스로 이름 서버, 사용자 등록, 중계 역할을 맡는 P2P 채팅 구현
     stack: [Java, JeroMQ, Maven]
     links:
       - label: GitHub
@@ -86,8 +86,8 @@ projects:
     description: 느린 학교 도서관 앱을 대신할 더 빠른 좌석 예약 앱을 팀으로 만들었습니다. Flutter 앱과 Node.js 백엔드 개발에 참여했습니다.
     points:
       - "프런트엔드: 로그인, 열람실 현황, 좌석 예약, QR 입장, 마이페이지, 혼잡도 예측 화면 구현"
-      - "백엔드: Express로 로그인·좌석 이용/반납·예약·시간 연장·QR 발급 REST API 구현"
-      - 학교 도서관 좌석 시스템에 RSA로 암호화한 계정 정보로 로그인하고, 세션 쿠키로 좌석·QR 정보를 받아 중계
+      - "백엔드: Express로 로그인, 좌석 이용/반납, 예약, 시간 연장, QR 발급 REST API 구현"
+      - 학교 도서관 좌석 시스템에 RSA로 암호화한 계정 정보로 로그인하고, 세션 쿠키로 좌석, QR 정보를 받아 중계
       - 예약된 좌석 뒤에 다음 예약을 걸어 두는 '예약의 예약' 기능과 좌석 상태 자동 초기화 구현
     stack: [Flutter, Dart, Node.js, Express]
     links:

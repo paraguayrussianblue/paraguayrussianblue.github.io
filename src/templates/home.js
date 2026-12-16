@@ -9,13 +9,13 @@ export function homePage(ctx, { posts, profile }) {
   const shelf = posts.slice(0, site.homeShelfCount || 10);
   const name = profile.name || site.author.name;
 
-  // 오른쪽 터미널 카드: 소개 · 주제 폴더 · 최근 글 로그
+  // 오른쪽 터미널 카드: 소개, 주제 폴더, 최근 글 로그
   const prompt = (cmd) => html`<p class="term-line"><span class="term-prompt">~ $</span> ${cmd}</p>`;
   const terminal = html`<div class="hero-term intro" style="--delay:.1s">
     <div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><p>kihyun.log — zsh</p></div>
     <div class="term-body">
       ${prompt('whoami')}
-      <p class="term-out">${esc(name)}${profile.role ? html` <span class="term-dim">· ${esc(profile.role)}</span>` : ''}</p>
+      <p class="term-out">${esc(name)}${profile.role ? html` <span class="term-dim">${esc(profile.role)}</span>` : ''}</p>
       ${
         allCategories.length
           ? html`${prompt('ls topics/')}
@@ -80,8 +80,8 @@ export function homePage(ctx, { posts, profile }) {
       ${allCategories.map(
         (c) => html`<li><a class="topic c-${c.color}" href="${categoryUrl(c.name)}">
         <span class="topic-name">${esc(c.name)}</span>
-        <span class="topic-count">${c.description ? `${esc(c.description)} · ` : ''}<span class="nowrap">글 ${c.count}편</span></span>
-        <span class="topic-latest">${c.latest ? `최근 · ${esc(c.latest.title)}` : '아직 글이 없습니다'}</span>
+        ${c.description ? html`<span class="topic-count">${esc(c.description)}</span>` : ''}
+        <span class="topic-latest">${c.latest ? `최근: ${esc(c.latest.title)}` : '아직 글이 없습니다'}</span>
       </a></li>`,
       )}
     </ul>

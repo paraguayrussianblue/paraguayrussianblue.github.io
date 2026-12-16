@@ -1,5 +1,5 @@
 // Markdown → HTML 렌더러 (markdown-it + highlight.js)
-// - 제목 앵커/목차 수집, 코드 블록(언어 라벨·제목·복사 버튼), 콜아웃(> [!NOTE]),
+// - 제목 앵커/목차 수집, 코드 블록(언어 라벨, 제목, 복사 버튼), 콜아웃(> [!NOTE]),
 //   단독 이미지를 <figure> 로, 표 가로 스크롤, 외부 링크 새 탭
 
 import MarkdownIt from 'markdown-it';

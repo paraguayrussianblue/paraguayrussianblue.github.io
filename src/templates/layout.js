@@ -6,8 +6,8 @@ import { categoryUrl } from './components.js';
 
 const PRETENDARD = 'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 
-// 첫 페인트 전에 테마를 정해 깜빡임을 막는 인라인 스크립트
-const THEME_BOOT = `(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#161617':'#fafafc'})();`;
+// 첫 페인트 전에 JS 사용 가능 여부를 표시하는 인라인 스크립트 (.js 클래스)
+const JS_BOOT = `document.documentElement.classList.add('js');`;
 
 const LIVE_RELOAD = `<script>(function(){var es=new EventSource('/__livereload');es.onmessage=function(){location.reload()};})();</script>`;
 
@@ -47,7 +47,7 @@ ${site.googleSiteVerification ? html`<meta name="google-site-verification" conte
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="${PRETENDARD}">
 <link rel="stylesheet" href="${assets.css}">
-<script>${THEME_BOOT}</script>
+<script>${JS_BOOT}</script>
 <script src="${assets.js}" defer></script>
 ${page.jsonLd ? html`<script type="application/ld+json">${JSON.stringify(page.jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 ${
@@ -68,12 +68,13 @@ function globalNav(ctx, page) {
     (p) => html`<li><a href="${p.url}">${icons.arrowRight({ size: 14 })}<span>${esc(p.title)}</span></a></li>`,
   )}</ul>`;
 
-  // 모바일 메뉴: 첫 화면은 카테고리 목록, 하위 카테고리가 있으면 한 단계 더 들어가는 패널
-  const row = ({ label, desc = '', count = null }) =>
+  // 모바일 메뉴: 첫 화면은 모든 글, 카테고리 목록, 소개와 GitHub. 하위 카테고리가 있으면 한 단계 더 들어가는 패널
+  const row = ({ label, desc = '', count = null, external = false }) =>
     html`<span class="gn-mobile-text"><span class="gn-mobile-name">${esc(label)}</span>${desc ? html`<span class="gn-mobile-desc">${esc(desc)}</span>` : ''}</span>${
       count === null ? '' : html`<span class="gn-flyout-count">${count}</span>`
-    }${icons.chevronRight({ size: 16 })}`;
-  const linkRow = (o) => html`<li><a class="gn-mobile-link" href="${o.href}">${row(o)}</a></li>`;
+    }${external ? icons.arrowUpRight({ size: 16 }) : icons.chevronRight({ size: 16 })}`;
+  const linkRow = (o) =>
+    html`<li><a class="gn-mobile-link" href="${esc(o.href)}"${o.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${row(o)}</a></li>`;
   const drillRow = (target, o) =>
     html`<li><button type="button" class="gn-mobile-link" data-panel-open="${target}" aria-controls="${target}">${row(o)}</button></li>`;
   const panelHead = (back, title) => html`<div class="gn-mobile-head">
@@ -84,11 +85,16 @@ function globalNav(ctx, page) {
 
   const mobileMenu = html`<div class="gn-mobile" id="gn-mobile" data-mobile-menu>
     <div class="gn-mobile-panel is-active" id="gn-panel-root" data-panel>
-      <ul class="gn-mobile-list">${cats.map((c) =>
+      <p class="gn-mobile-label">글</p>
+      <ul class="gn-mobile-list">${linkRow({ href: '/posts/', label: '모든 글', count: postCount })}${cats.map((c) =>
         c.subcategories.length
           ? drillRow(c.panelId, { label: c.name, desc: c.description, count: c.count })
           : linkRow({ href: categoryUrl(c.name), label: c.name, desc: c.description, count: c.count }),
       )}</ul>
+      <p class="gn-mobile-label">더 알아보기</p>
+      <ul class="gn-mobile-list">${linkRow({ href: '/about/', label: '소개' })}${
+        githubUrl ? linkRow({ href: githubUrl, label: 'GitHub', desc: site.author.github, external: true }) : ''
+      }</ul>
     </div>
     ${cats
       .filter((c) => c.subcategories.length)
@@ -145,7 +151,6 @@ function globalNav(ctx, page) {
       </ul>
       <div class="gn-actions">
         <button type="button" class="gn-icon" data-search-open aria-label="검색 ( / )" aria-expanded="false" aria-controls="gn-search">${icons.search({ size: 17 })}</button>
-        <button type="button" class="gn-icon" data-theme-toggle aria-label="다크 모드 전환">${icons.moon({ size: 17, cls: 'icon-moon' })}${icons.sun({ size: 17, cls: 'icon-sun' })}</button>
         <button type="button" class="gn-icon gn-menu-trigger" data-menu-toggle aria-label="메뉴" aria-expanded="false" aria-controls="gn-mobile"><span class="gn-menu-bar"></span><span class="gn-menu-bar"></span><span class="gn-menu-bar"></span></button>
       </div>
     </nav>
@@ -222,7 +227,7 @@ function footer(ctx, page) {
  */
 export function layout(ctx, page) {
   return html`<!DOCTYPE html>
-<html lang="${ctx.site.lang || 'ko'}" class="${page.htmlClass || ''}" data-theme="light">
+<html lang="${ctx.site.lang || 'ko'}" class="${page.htmlClass || ''}">
 ${head(ctx, page)}
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>

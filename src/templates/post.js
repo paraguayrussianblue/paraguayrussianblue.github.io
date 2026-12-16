@@ -1,8 +1,21 @@
-// 글 상세: 로컬 내비(제목·목차·링크 복사·진행바) + 본문 + 목차 사이드바 + 이전/다음 + 관련 글 + 댓글
+// 글 상세: 로컬 내비(제목, 목차, 링크 복사, 진행바) + 본문 + 목차 사이드바 + 댓글 + 관련 글(같은 카테고리나 태그)
 
 import { esc, html, initialOf } from '../lib/utils.js';
 import { icons } from './icons.js';
 import { categoryUrl, headline, postCard, tagUrl } from './components.js';
+
+// 관련 글은 처음에 2편만 보이고, '더 보기'를 누를 때마다 2편씩 펼칩니다.
+const RELATED_STEP = 2;
+
+// 관련 글이 왜 추천됐는지: 겹치는 카테고리(하위 카테고리까지 같으면 함께)와 겹치는 태그
+const relatedReasons = (post, other) => {
+  const out = [];
+  if (other.category === post.category) {
+    out.push(post.subcategory && other.subcategory === post.subcategory ? `${post.category} / ${post.subcategory}` : post.category);
+  }
+  for (const t of other.tags) if (post.tags.includes(t)) out.push(`#${t}`);
+  return out;
+};
 
 const tocList = (toc) =>
   html`<ol class="toc-list">${toc.map(
@@ -37,9 +50,9 @@ export function postPage(ctx, { post, related, profile }) {
   const article = html`<article class="post c-${post.color}" data-article>
   <header class="post-header" id="top">
     <div class="post-container">
-      <p class="post-eyebrow"><a class="post-category" href="${categoryUrl(post.category)}">${esc(post.category)}</a><span aria-hidden="true">·</span>${
+      <p class="post-eyebrow"><a class="post-category" href="${categoryUrl(post.category)}">${esc(post.category)}</a>${
         post.subcategory
-          ? html`<a class="post-category" href="${categoryUrl(post.category, post.subcategory)}">${esc(post.subcategory)}</a><span aria-hidden="true">·</span>`
+          ? html`<a class="post-category" href="${categoryUrl(post.category, post.subcategory)}">${esc(post.subcategory)}</a>`
           : ''
       }<time datetime="${post.iso}">${post.dateText}</time></p>
       <h1 class="post-title">${esc(post.title)}</h1>
@@ -77,14 +90,6 @@ ${post.html}
   </footer>
 </article>`;
 
-  const pager =
-    post.older || post.newer
-      ? html`<nav class="post-container post-pager" aria-label="이전 글과 다음 글">
-  ${post.older ? html`<a class="pager-link pager-prev" href="${post.older.url}"><span class="pager-label">${icons.chevronLeft({ size: 14, stroke: 2 })}이전 글</span><span class="pager-title">${esc(post.older.title)}</span></a>` : '<span></span>'}
-  ${post.newer ? html`<a class="pager-link pager-next" href="${post.newer.url}"><span class="pager-label">다음 글${icons.chevronRight({ size: 14, stroke: 2 })}</span><span class="pager-title">${esc(post.newer.title)}</span></a>` : '<span></span>'}
-</nav>`
-      : '';
-
   const comments = giscus
     ? html`<section class="post-container comments" id="comments" aria-labelledby="comments-title">
   <h2 class="comments-title" id="comments-title">댓글</h2>
@@ -96,13 +101,19 @@ ${post.html}
     ? html`<section class="section section-alt related" aria-labelledby="related-title">
   <div class="container">
     ${headline('함께 읽으면 좋은 글', '', { id: 'related-title' })}
-    <ul class="card-grid">${related.map((p) => html`<li>${postCard(p)}</li>`)}</ul>
+    <ul class="card-grid card-grid--2" id="related-list" data-related-list>${related.map(
+      (p, i) => html`<li${i >= RELATED_STEP ? ' hidden' : ''}>${postCard(p, { reasons: relatedReasons(post, p) })}</li>`,
+    )}</ul>
+    ${
+      related.length > RELATED_STEP
+        ? html`<div class="more-row"><button type="button" class="button button-secondary" data-related-more aria-controls="related-list">더 보기</button></div>`
+        : ''
+    }
   </div>
 </section>`
     : '';
 
   return html`${article}
-${pager}
 ${comments}
 ${relatedSection}`;
 }

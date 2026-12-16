@@ -21,7 +21,7 @@ export default {
   hero: {
     eyebrow: '',
     title: ['임기현의', '기술 블로그'],
-    subtitle: '개발하며 마주친 문제와 공부한 내용을 이곳에 정리합니다.',
+    subtitle: '공부하고 성장한 기록',
   },
 
   // 카테고리별 색/아이콘(선택). 없으면 이름으로 색을 자동 배정합니다.
@@ -36,7 +36,7 @@ export default {
       subcategories: ['자료구조', '운영체제', '알고리즘', '데이터베이스', '네트워크'],
     },
     Essay: { color: 'orange', icon: 'E', description: '회고와 생각 정리' },
-    Web: { color: 'blue', icon: 'W', description: 'HTTP, 브라우저, 프론트엔드' },
+    Web: { color: 'blue', icon: 'W', description: '웹 개발과 브라우저 이야기' },
     Project: { color: 'teal', icon: 'P', description: '만든 것과 고민한 것' },
   },
   defaultCategory: '기타',

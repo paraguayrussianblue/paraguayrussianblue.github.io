@@ -1,6 +1,6 @@
 /* Kihyun.log — 클라이언트 스크립트 (외부 라이브러리 없음)
-   테마 · 글로벌 내비(플라이아웃/검색/모바일 메뉴) · 등장 애니메이션 · 선반 · 글 목록 필터
-   · 글 상세(진행바/목차/스크롤스파이/코드·링크 복사/giscus) */
+   글로벌 내비(플라이아웃/검색/모바일 메뉴), 등장 애니메이션, 선반, 글 목록 필터,
+   글 상세(진행바/목차/스크롤스파이/코드, 링크 복사/giscus) */
 (() => {
   'use strict';
 
@@ -9,10 +9,6 @@
   const root = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const escHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const storage = {
-    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장 불가 환경 */ } },
-  };
 
   /* ── 토스트 ─────────────────────────────────────────────── */
   let toastEl;
@@ -47,30 +43,6 @@
       return ok;
     }
   }
-
-  /* ── 테마 ──────────────────────────────────────────────── */
-  const themeMeta = $('meta[name="theme-color"]');
-  const themeButtons = $$('[data-theme-toggle]');
-  const giscusTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
-
-  function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    if (themeMeta) themeMeta.content = theme === 'dark' ? '#161617' : '#fafafc';
-    themeButtons.forEach((b) => b.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'));
-    const frame = $('iframe.giscus-frame');
-    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
-  }
-  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
-  themeButtons.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      storage.set('theme', next);
-    }),
-  );
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (!storage.get('theme')) applyTheme(e.matches ? 'dark' : 'light');
-  });
 
   /* ── 글로벌 내비게이션 ──────────────────────────────────── */
   const gn = $('[data-gn]');
@@ -209,7 +181,7 @@
     next.classList.remove('is-behind');
     next.classList.add('is-active');
     next.scrollTop = 0;
-    // 화면 읽기 프로그램·키보드 사용자를 위해 새 패널의 첫 버튼으로 포커스 이동
+    // 화면 읽기 프로그램, 키보드 사용자를 위해 새 패널의 첫 버튼으로 포커스 이동
     if (document.activeElement?.closest('[data-panel]')) setTimeout(() => $('[data-panel-back], .gn-mobile-link', next)?.focus({ preventScroll: true }), 40);
   };
   $$('[data-panel-open]').forEach((button) =>
@@ -344,7 +316,7 @@
       hits
         .map(
           ({ p }) =>
-            `<a class="search-result" href="${escHTML(p.u)}"><span class="search-result-meta">${escHTML(p.c)} · ${escHTML(p.dt)}</span>` +
+            `<a class="search-result" href="${escHTML(p.u)}"><span class="search-result-meta">${escHTML(p.c)}, ${escHTML(p.dt)}</span>` +
             `<span class="search-result-title">${highlight(p.t, terms)}</span>` +
             `<span class="search-result-snippet">${highlight(snippetOf(p, terms), terms)}</span></a>`,
         )
@@ -406,15 +378,66 @@
     update();
   });
 
-  /* ── 글 목록 필터 (?category= ?sub= ?tag= ?q=) ──────────── */
+  /* ── 글 목록 필터 (?category= ?sub= ?tag= ?q=) + 페이지 (?page=) ── */
   const grid = $('[data-post-grid]');
   if (grid) {
+    const PER_PAGE = 12;
     const items = [...grid.children];
     const chips = $$('[data-filter-category]');
     const status = $('[data-filter-status]');
     const label = $('[data-filter-label]');
     const empty = $('[data-filter-empty]');
     const subBars = $$('[data-sub-bar]');
+    const pager = $('[data-pagination]');
+
+    // 현재 필터는 그대로 두고 page 만 바꾼 주소 (1페이지는 page 를 생략)
+    const pageUrl = (n) => {
+      const params = new URLSearchParams(location.search);
+      if (n > 1) params.set('page', n);
+      else params.delete('page');
+      const qs = params.toString();
+      return `${location.pathname}${qs ? `?${qs}` : ''}`;
+    };
+
+    // 페이지가 많으면 처음/끝/현재 주변만 보여주고 사이는 … 로 줄임
+    const pageList = (page, pages) => {
+      if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+      const nums = [...new Set([1, 2, page - 1, page, page + 1, pages - 1, pages])]
+        .filter((n) => n >= 1 && n <= pages)
+        .sort((a, b) => a - b);
+      const out = [];
+      nums.forEach((n, i) => {
+        const gap = i ? n - nums[i - 1] : 1;
+        if (gap === 2) out.push(n - 1);
+        else if (gap > 2) out.push('…');
+        out.push(n);
+      });
+      return out;
+    };
+
+    const renderPager = (page, pages) => {
+      if (!pager) return;
+      pager.hidden = pages <= 1;
+      if (pages <= 1) {
+        pager.innerHTML = '';
+        return;
+      }
+      const link = (n, text, cls = '', aria = '') =>
+        `<a class="page-link${cls}" href="${escHTML(pageUrl(n))}" data-page="${n}"${aria}>${text}</a>`;
+      const off = (text, cls) => `<span class="page-link ${cls} is-disabled" aria-hidden="true">${text}</span>`;
+      pager.innerHTML =
+        (page > 1 ? link(page - 1, '이전', ' page-prev', ' aria-label="이전 페이지"') : off('이전', 'page-prev')) +
+        pageList(page, pages)
+          .map((n) =>
+            n === '…'
+              ? '<span class="page-gap" aria-hidden="true">…</span>'
+              : n === page
+                ? `<span class="page-link is-current" aria-current="page">${n}</span>`
+                : link(n, n, '', ` aria-label="${n}페이지"`),
+          )
+          .join('') +
+        (page < pages ? link(page + 1, '다음', ' page-next', ' aria-label="다음 페이지"') : off('다음', 'page-next'));
+    };
 
     const apply = () => {
       const params = new URLSearchParams(location.search);
@@ -423,16 +446,19 @@
       const tag = params.get('tag') || '';
       const q = (params.get('q') || '').trim().toLowerCase();
       const terms = q.split(/\s+/).filter(Boolean);
-      let shown = 0;
-      for (const li of items) {
-        const ok =
+      const matched = items.filter(
+        (li) =>
           (!cat || li.dataset.category === cat) &&
           (!sub || li.dataset.sub === sub) &&
           (!tag || li.dataset.tags.includes(`|${tag}|`)) &&
-          terms.every((t) => li.dataset.text.includes(t));
-        li.hidden = !ok;
-        if (ok) shown++;
-      }
+          terms.every((t) => li.dataset.text.includes(t)),
+      );
+      const shown = matched.length;
+      const pages = Math.max(1, Math.ceil(shown / PER_PAGE));
+      const page = Math.min(Math.max(parseInt(params.get('page'), 10) || 1, 1), pages);
+      const onPage = new Set(matched.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+      for (const li of items) li.hidden = !onPage.has(li);
+      renderPager(page, pages);
       chips.forEach((c) => {
         const isSub = 'filterSub' in c.dataset;
         const on = isSub
@@ -448,7 +474,7 @@
         if (tag) parts.push(`<strong>#${escHTML(tag)}</strong> 태그`);
         if (q) parts.push(`<strong>‘${escHTML(q)}’</strong> 검색`);
         status.hidden = parts.length === 0;
-        label.innerHTML = parts.length ? `${parts.join(' · ')} 결과 ${shown}편${cat ? ` (${escHTML(sub ? `${cat} · ${sub}` : cat)})` : ''}` : '';
+        label.innerHTML = parts.length ? `${parts.join(', ')} 결과 ${shown}편${cat ? ` (${escHTML(sub ? `${cat} / ${sub}` : cat)})` : ''}` : '';
       }
       if (empty) empty.hidden = shown > 0;
     };
@@ -480,8 +506,47 @@
       e.preventDefault();
       navigate('/posts/');
     });
+    // 페이지를 넘기면 목록 맨 위(필터 줄)로 돌아갑니다.
+    pager?.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-page]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      navigate(a.getAttribute('href'));
+      $('[data-filter-bar]')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    });
     addEventListener('popstate', apply);
     apply();
+  }
+
+  /* ── 함께 읽으면 좋은 글: 더 보기 (2편씩 펼침) / 접기 ──────── */
+  const relatedMore = $('[data-related-more]');
+  if (relatedMore) {
+    const STEP = 2;
+    const list = $('[data-related-list]');
+    const items = [...list.children];
+    const sync = () => {
+      const done = !items.some((li) => li.hidden);
+      relatedMore.textContent = done ? '접기' : '더 보기';
+      relatedMore.setAttribute('aria-expanded', String(done));
+    };
+    relatedMore.addEventListener('click', () => {
+      if (!items.some((li) => li.hidden)) {
+        // 모두 펼친 상태 → 처음 2편만 남기고, 섹션 제목이 보이도록 되돌아감
+        items.forEach((li, i) => (li.hidden = i >= STEP));
+        sync();
+        const title = $('#related-title');
+        if (title && title.getBoundingClientRect().top < 0) {
+          title.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        }
+        return;
+      }
+      const next = items.filter((li) => li.hidden).slice(0, STEP);
+      next.forEach((li) => (li.hidden = false));
+      // 키보드 사용자를 위해 새로 펼친 첫 글로 포커스 이동
+      next[0]?.querySelector('a')?.focus({ preventScroll: true });
+      sync();
+    });
+    sync();
   }
 
   /* ── 글 상세 ───────────────────────────────────────────── */
@@ -558,7 +623,7 @@
         'data-reactions-enabled': '1',
         'data-emit-metadata': '0',
         'data-input-position': 'top',
-        'data-theme': giscusTheme(),
+        'data-theme': 'light',
         'data-lang': 'ko',
         'data-loading': 'lazy',
         crossorigin: 'anonymous',

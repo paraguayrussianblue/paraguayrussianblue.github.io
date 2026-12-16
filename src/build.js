@@ -34,7 +34,7 @@ async function build() {
   const md = createMarkdown(site);
   const posts = loadPosts({ dir: path.join(ROOT, 'content', 'posts'), md, site, includeDrafts });
   const categories = collectCategories(posts, site);
-  // 상단 메뉴와 /posts/ 필터에는 site.config.js 의 카테고리·하위 카테고리를 글이 없어도 모두 보여줍니다.
+  // 상단 메뉴와 /posts/ 필터에는 site.config.js 의 카테고리, 하위 카테고리를 글이 없어도 모두 보여줍니다.
   const allCategories = collectCategories(posts, site, { includeEmpty: true });
   const tags = collectTags(posts);
 
@@ -132,7 +132,7 @@ async function build() {
           ...(post.subcategory ? [{ label: post.subcategory, href: categoryUrl(post.category, post.subcategory) }] : []),
           { label: post.title },
         ],
-        content: postPage(ctx, { post, related: relatedPosts(post, posts), profile }),
+        content: postPage(ctx, { post, related: relatedPosts(post, posts, 6), profile }),
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'BlogPosting',
@@ -177,7 +177,7 @@ async function build() {
 
   const ms = Math.round(performance.now() - started);
   const drafts = posts.filter((p) => p.draft).length;
-  console.log(`✓ 빌드 완료 — 글 ${posts.length}편${drafts ? ` (초안 ${drafts}편 포함)` : ''}, HTML ${pages}개 · ${ms}ms`);
+  console.log(`✓ 빌드 완료 — 글 ${posts.length}편${drafts ? ` (초안 ${drafts}편 포함)` : ''}, HTML ${pages}개, ${ms}ms`);
 }
 
 build().catch((err) => {

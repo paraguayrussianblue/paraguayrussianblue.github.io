@@ -1,10 +1,10 @@
 ---
 title: "트랜잭션과 ACID"
-description: "트랜잭션이 무엇인지, 그리고 데이터베이스가 트랜잭션에 약속하는 네 가지 성질인 원자성·일관성·격리성·지속성을 계좌 이체 예시로 정리했습니다."
+description: "트랜잭션이 무엇인지, 그리고 데이터베이스가 트랜잭션에 약속하는 네 가지 성질인 원자성, 일관성, 격리성, 지속성을 계좌 이체 예시로 정리했습니다."
 date: 2026-12-14
 category: CS
 subcategory: 데이터베이스
-tags: [Database, Transaction]
+tags: [Transaction]
 thumbnail: ./cover.png
 ---
 

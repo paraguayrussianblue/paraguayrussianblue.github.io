@@ -13,8 +13,9 @@ export const appIcon = (icon, cls = '') => html`<span class="app-icon${cls ? ` $
 export const cover = (post, { eager = false } = {}) =>
   html`<div class="cover"><img src="${esc(post.thumbnail)}" alt="" ${eager ? '' : 'loading="lazy" '}decoding="async"></div>`;
 
-/** 글 카드 (그리드/선반 공용). 썸네일이 없으면 커버 없이 글자만 있는 카드가 되고, 요약을 더 길게 보여 줍니다. */
-export function postCard(post, { level = 3, eager = false } = {}) {
+/** 글 카드 (그리드/선반 공용). 썸네일이 없으면 커버 없이 글자만 있는 카드가 되고, 요약을 더 길게 보여 줍니다.
+ *  reasons: 카드 아래에 '공통'으로 붙일 항목 (관련 글에서 겹치는 카테고리/태그) */
+export function postCard(post, { level = 3, eager = false, reasons = [] } = {}) {
   return html`<a class="card c-${post.color}${post.thumbnail ? '' : ' card--text'}" href="${post.url}">
   ${post.thumbnail ? html`<div class="card-media">${cover(post, { eager })}</div>` : ''}
   <div class="card-body">
@@ -22,6 +23,11 @@ export function postCard(post, { level = 3, eager = false } = {}) {
     <h${level} class="card-title">${esc(post.title)}</h${level}>
     <p class="card-desc">${esc(post.description)}</p>
     <p class="card-meta"><time datetime="${post.iso}">${post.dateText}</time></p>
+    ${
+      reasons.length
+        ? html`<p class="card-reasons"><span class="card-reasons-label">공통</span>${reasons.map((r) => html`<span class="card-reason">${esc(r)}</span>`)}</p>`
+        : ''
+    }
   </div>
 </a>`;
 }

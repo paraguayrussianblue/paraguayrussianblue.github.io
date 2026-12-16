@@ -5,12 +5,6 @@ const svg = (body, { size = 20, cls = '', stroke = 1.5 } = {}) =>
 
 export const icons = {
   search: (o) => svg('<circle cx="8.6" cy="8.6" r="5.6"/><path d="m12.8 12.8 4.4 4.4"/>', o),
-  moon: (o) => svg('<path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z"/>', o),
-  sun: (o) =>
-    svg(
-      '<circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1"/>',
-      o,
-    ),
   chevronDown: (o) => svg('<path d="m5.5 8 4.5 4.5L14.5 8"/>', o),
   chevronRight: (o) => svg('<path d="m8 5.5 4.5 4.5L8 14.5"/>', o),
   chevronLeft: (o) => svg('<path d="M12 5.5 7.5 10l4.5 4.5"/>', o),
