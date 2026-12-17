@@ -5,6 +5,8 @@ date: 2026-12-17
 category: CS
 subcategory: 네트워크
 tags: [TCP, UDP]
+thumbnail: https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Tcp-handshake.svg/1280px-Tcp-handshake.svg.png
+cover: false
 ---
 
 ## 전송 계층의 역할
