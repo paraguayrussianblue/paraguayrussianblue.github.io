@@ -21,7 +21,7 @@ https://paraguayrussianblue.github.io
 
 ```
 content/
-  posts/            Markdown 글 (파일 하나 또는 폴더/index.md)
+  posts/            Markdown 글 (파일 하나 또는 폴더/index.md), 카테고리/하위 카테고리 폴더로 분류
   profile.yml       소개 페이지 데이터
 src/
   build.js          빌드 진입점: 글 로딩 → 페이지 렌더링 → dist/ 출력

@@ -18,7 +18,12 @@ npm run new -- jpa-n-plus-one "JPA N+1 문제 정리"
 
 npm run new -- my-post "이미지가 있는 글" --folder
 # → content/posts/2026-12-12-my-post/index.md (같은 폴더에 이미지 보관)
+
+npm run new -- tcp-congestion "TCP 혼잡 제어" --in CS/NT
+# → content/posts/CS/NT/2026-12-12-tcp-congestion.md (category: CS, subcategory: 네트워크 자동 입력)
 ```
+
+글은 `content/posts/<카테고리>/<하위 카테고리>/` 폴더로 나눠 보관합니다. 폴더는 정리용일 뿐이라 글 주소(`/posts/<slug>/`)는 바뀌지 않고, 실제 분류는 front matter의 `category`, `subcategory`로 정해집니다. CS의 하위 폴더는 약어를 씁니다: `DS`(자료구조), `OS`(운영체제), `AG`(알고리즘), `DB`(데이터베이스), `NT`(네트워크). 폴더 위치와 front matter가 다르면 빌드할 때 경고가 나옵니다.
 
 작성하는 동안 `npm run dev`를 실행하고 `http://localhost:4000`을 열어 두면, 파일을 저장할 때마다 브라우저가 자동으로 새로고침됩니다.
 

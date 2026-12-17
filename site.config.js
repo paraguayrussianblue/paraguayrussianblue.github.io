@@ -28,12 +28,14 @@ export default {
   // 여기 적은 순서대로 메뉴와 글 목록에 나타납니다.
   // color: blue | indigo | purple | pink | red | orange | green | teal | gray
   // subcategories: 하위 카테고리 목록. 글의 front matter 에 subcategory 로 적습니다.
+  // folders: content/posts/<카테고리>/ 아래 폴더 이름 → 하위 카테고리 (폴더는 정리용, 사이트 표시는 subcategory 이름)
   categories: {
     CS: {
       color: 'purple',
       icon: 'C',
       description: '컴퓨터과학 기초',
       subcategories: ['자료구조', '운영체제', '알고리즘', '데이터베이스', '네트워크'],
+      folders: { DS: '자료구조', OS: '운영체제', AG: '알고리즘', DB: '데이터베이스', NT: '네트워크' },
     },
     Essay: { color: 'orange', icon: 'E', description: '회고와 생각 정리' },
     Web: { color: 'blue', icon: 'W', description: '웹 개발과 브라우저 이야기' },

@@ -47,24 +47,38 @@ function readingMinutes(htmlText) {
   return Math.max(1, Math.round(chars / 500 + codeLines / 40));
 }
 
+/**
+ * content/posts 아래의 글 파일을 하위 폴더까지 찾습니다.
+ *  - xxx.md                → 파일 하나짜리 글
+ *  - 폴더/index.md          → 폴더형 글 (같은 폴더의 이미지 등은 글 주소로 복사)
+ *  - index.md 가 없는 폴더   → 분류용 폴더 (예: CS/네트워크/). URL 에는 영향 없음
+ * folders 는 분류용 폴더 경로로, front matter 의 category/subcategory 와 비교할 때 씁니다.
+ * (하위 폴더 이름은 site.config.js 의 folders 로 하위 카테고리 이름에 연결, 예: NT → 네트워크)
+ */
+function findPostFiles(dir, folders = []) {
+  const found = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('_') || entry.name.startsWith('.')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isFile() && entry.name.endsWith('.md')) {
+      found.push({ file: full, assetDir: null, base: entry.name.slice(0, -3), folders });
+    } else if (entry.isDirectory()) {
+      if (fs.existsSync(path.join(full, 'index.md'))) {
+        found.push({ file: path.join(full, 'index.md'), assetDir: full, base: entry.name, folders });
+      } else {
+        found.push(...findPostFiles(full, [...folders, entry.name]));
+      }
+    }
+  }
+  return found;
+}
+
 export function loadPosts({ dir, md, site, includeDrafts = false }) {
   if (!fs.existsSync(dir)) return [];
   const posts = [];
   const seen = new Map();
 
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('_') || entry.name.startsWith('.')) continue;
-    let file;
-    let assetDir = null;
-    let base;
-    if (entry.isFile() && entry.name.endsWith('.md')) {
-      file = path.join(dir, entry.name);
-      base = entry.name.slice(0, -3);
-    } else if (entry.isDirectory() && fs.existsSync(path.join(dir, entry.name, 'index.md'))) {
-      file = path.join(dir, entry.name, 'index.md');
-      assetDir = path.join(dir, entry.name);
-      base = entry.name;
-    } else continue;
+  for (const { file, assetDir, base, folders } of findPostFiles(dir)) {
 
     const rel = path.relative(process.cwd(), file);
     const { data, body } = parseFrontMatter(fs.readFileSync(file, 'utf8'), rel);
@@ -90,6 +104,11 @@ export function loadPosts({ dir, md, site, includeDrafts = false }) {
     const subcategory = data.subcategory ? String(data.subcategory).trim() : '';
     if (subcategory && Array.isArray(catConf.subcategories) && !catConf.subcategories.includes(subcategory)) {
       console.warn(`! ${rel}: "${category}" 에 없는 하위 카테고리입니다 → "${subcategory}" (site.config.js 의 subcategories 확인)`);
+    }
+    const [folderCat, folderSub] = folders;
+    const folderSubName = folderSub && (site.categories?.[folderCat]?.folders?.[folderSub] ?? folderSub);
+    if ((folderCat && folderCat !== category) || (folderSub && folderSubName !== subcategory)) {
+      console.warn(`! ${rel}: 폴더 위치와 front matter 의 카테고리가 다릅니다 → ${[category, subcategory].filter(Boolean).join('/')}`);
     }
 
     posts.push({

@@ -42,7 +42,7 @@ async function build() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.cpSync(path.join(ROOT, 'static'), DIST, { recursive: true });
 
-  // 2) 폴더형 글(content/posts/<slug>/index.md)의 이미지 등 첨부 파일 복사
+  // 2) 폴더형 글(content/posts/…/<slug>/index.md)의 이미지 등 첨부 파일 복사
   //    (Windows 에서는 filter 에 \\?\ 접두어가 붙은 경로가 넘어오므로 정규화해서 비교)
   const normalize = (p) => path.resolve(p.replace(/^\\\\\?\\/, ''));
   for (const p of posts) {
