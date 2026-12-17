@@ -1,7 +1,7 @@
 ---
 title: "TCP와 UDP"
 description: "전송 계층의 두 프로토콜인 TCP와 UDP가 무엇을 보장하고 무엇을 포기하는지, 3-way handshake와 신뢰성 보장 방법, 그리고 어떤 서비스에 어느 쪽을 쓰는지 정리했습니다."
-date: 2026-12-15
+date: 2026-12-17
 category: CS
 subcategory: 네트워크
 tags: [TCP, UDP]
@@ -21,14 +21,14 @@ tags: [TCP, UDP]
 
 TCP는 데이터를 보내기 전에 먼저 상대와 연결을 맺습니다. 세 번의 메시지를 주고받아서 **3-way handshake** 라고 부릅니다.
 
+![3-way handshake 과정|480](https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Tcp-handshake.svg/1280px-Tcp-handshake.svg.png?utm_source=ko.wikipedia.org&utm_campaign=index&utm_content=thumbnail "TCP 연결설정 과정")
+
 1. **SYN**: 클라이언트가 "연결하고 싶어요. 제 시작 번호는 x예요."라고 보냅니다.
 2. **SYN + ACK**: 서버가 "좋아요(x+1번부터 받을게요). 제 시작 번호는 y예요."라고 답합니다.
 3. **ACK**: 클라이언트가 "확인했어요(y+1번부터 받을게요)."라고 답합니다.
 
 이 과정에서 양쪽은 서로 통신할 수 있다는 것을 확인하고, 데이터에 붙일 **순서 번호(sequence number)** 의 시작 값을 주고받습니다.
 
-> [!NOTE] 왜 두 번이 아니라 세 번일까
-> 두 번만 주고받으면 서버는 자신이 보낸 SYN+ACK를 클라이언트가 받았는지 알 수 없습니다. 세 번째 ACK가 있어야 **양쪽 모두** 상대가 내 메시지를 받을 수 있다는 것을 확인할 수 있습니다.
 
 ### 신뢰성을 보장하는 방법
 
@@ -42,9 +42,21 @@ TCP는 데이터를 보내기 전에 먼저 상대와 연결을 맺습니다. �
 
 ### 연결 종료: 4-way handshake
 
-연결을 끊을 때는 네 번의 메시지를 주고받습니다. 한쪽이 **FIN**("보낼 건 다 보냈어요")을 보내면 상대는 **ACK**로 답하고, 상대도 남은 데이터를 다 보낸 뒤 **FIN**을 보내면 처음 쪽이 **ACK**로 답합니다. 양쪽이 각자 "보낼 게 없다"고 알려야 하기 때문에 네 번이 필요합니다.
+연결을 끊을 때는 네 번의 메시지를 주고받습니다. 클라이언트가 먼저 끊는 경우를 예로 들어 보겠습니다.
 
-## UDP: 그냥 보낸다
+![4-way handshake 과정|600](https://blog.kakaocdn.net/dna/euHAPh/btqUpaBRrTu/AAAAAAAAAAAAAAAAAAAAAPbBYwafqpoQfvvsp7GC1W_vUoYFrbkg015KeNEoFQzG/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=GxKbp9%2FfSOr0kf5coXp0vudkAXE%3D "TCP 연결 종료 과정")
+
+1. **FIN**: 클라이언트가 "보낼 건 다 보냈어요."라고 보냅니다.
+2. **ACK**: 서버가 "알겠어요."라고 답합니다. 서버에 아직 보낼 데이터가 남아 있다면 이어서 마저 보냅니다.
+3. **FIN**: 서버도 다 보냈으면 "저도 다 보냈어요."라고 보냅니다.
+4. **ACK**: 클라이언트가 "확인했어요."라고 답하고, 연결이 닫힙니다.
+
+양쪽이 각자 "보낼 게 없다"고 알려야 하기 때문에 네 번이 필요합니다. 2번과 3번이 따로인 이유는 서버가 FIN을 받은 순간에도 보낼 데이터가 남아 있을 수 있기 때문입니다.
+
+> [!NOTE] 클라이언트는 연결 기록을 곧바로 지우지 않습니다.
+> 마지막 ACK를 보낸 클라이언트는 **TIME_WAIT** 상태로 잠시 기다립니다. 마지막 ACK가 유실되면 서버가 FIN을 다시 보내는데, 그때 다시 ACK로 답해 주기 위해서입니다.
+
+## UDP
 
 **UDP(User Datagram Protocol)** 는 TCP의 장치를 거의 모두 뺀 프로토콜입니다.
 

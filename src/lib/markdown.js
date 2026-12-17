@@ -85,14 +85,16 @@ export function createMarkdown(site) {
 
   md.renderer.rules.image = (tokens, idx, opts, env, self) => {
     const token = tokens[idx];
-    const alt = self.renderInlineAsText(token.children || [], opts, env);
+    // ![설명|480](src) 처럼 대체 텍스트 끝에 |숫자 를 붙이면 그 너비(px)로 표시 (화면이 좁으면 자동으로 줄어듦)
+    const [, alt, width] = self.renderInlineAsText(token.children || [], opts, env).match(/^([\s\S]*?)(?:\s*\|\s*(\d+))?$/);
     const src = token.attrGet('src') || '';
     const title = token.attrGet('title');
+    const size = width ? ` style="width:${width}px"` : '';
     if (token.meta?.figure) {
-      const img = `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+      const img = `<img src="${esc(src)}" alt="${esc(alt)}"${size} loading="lazy" decoding="async">`;
       return `<figure class="figure">${img}${title ? `<figcaption>${esc(title)}</figcaption>` : ''}</figure>\n`;
     }
-    return `<img src="${esc(src)}" alt="${esc(alt)}"${title ? ` title="${esc(title)}"` : ''} loading="lazy" decoding="async">`;
+    return `<img src="${esc(src)}" alt="${esc(alt)}"${size}${title ? ` title="${esc(title)}"` : ''} loading="lazy" decoding="async">`;
   };
 
   // ── 제목: id 부여 + 앵커 + 목차 수집 (h2, h3)
