@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="380" viewBox="0 0 400 380" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+  <title>음수 간선이 있는 가중치 방향 그래프</title>
+  <defs>
+    <linearGradient id="start" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47a6ff"/><stop offset="1" stop-color="#0062e0"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-neg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#d70015" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect width="400" height="380" rx="28" fill="#f5f5f7"/>
+
+  <g fill="none" stroke-width="2.4" stroke-linecap="round">
+    <path d="M123.3 171.7L255.0 99.3" stroke="#86868b" marker-end="url(#arrow)"/>
+    <path d="M123.3 208.3L255.0 280.7" stroke="#86868b" marker-end="url(#arrow)"/>
+    <path d="M290.0 262.0L290.0 120.0" stroke="#d70015" marker-end="url(#arrow-neg)"/>
+  </g>
+  <g font-size="26" font-weight="700" text-anchor="middle">
+    <text x="178.4" y="123.0" fill="#0066cc">1</text>
+    <text x="178.4" y="275.0" fill="#0066cc">2</text>
+    <text x="314.0" y="199.0" fill="#d70015">-2</text>
+  </g>
+  <g stroke="#d2d2d7" stroke-width="2">
+    <circle cx="90" cy="190" r="34" fill="url(#start)" stroke="none"/>
+    <circle cx="290" cy="80" r="34" fill="#fff"/>
+    <circle cx="290" cy="300" r="34" fill="#fff"/>
+  </g>
+  <g fill="#1d1d1f" font-size="26" font-weight="700" text-anchor="middle">
+    <text x="90" y="199" fill="#fff">S</text>
+    <text x="290" y="89">A</text>
+    <text x="290" y="309">B</text>
+  </g>
+  <text x="90" y="254" font-size="20" fill="#6e6e73" text-anchor="middle">시작</text>
+</svg>

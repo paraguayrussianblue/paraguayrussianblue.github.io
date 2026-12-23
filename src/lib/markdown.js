@@ -65,7 +65,7 @@ export function createMarkdown(site) {
     const meta = tokens[idx].meta;
     if (!meta?.callout) return self.renderToken(tokens, idx, opts);
     const title = meta.title || CALLOUTS[meta.callout].label;
-    return `<aside class="callout callout-${meta.callout}">\n<p class="callout-title">${callIcon(meta.callout)}<span>${esc(title)}</span></p>\n`;
+    return `<aside class="callout callout-${meta.callout}">\n<p class="callout-title">${callIcon(meta.callout)}<span>${md.renderInline(title, env)}</span></p>\n`;
   };
   md.renderer.rules.blockquote_close = (tokens, idx, opts, env, self) =>
     tokens[idx].meta?.callout ? '</aside>\n' : self.renderToken(tokens, idx, opts);

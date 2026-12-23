@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+  <title>A에서 출발하는 가중치 방향 그래프</title>
+  <defs>
+    <linearGradient id="start" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47a6ff"/><stop offset="1" stop-color="#0062e0"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect width="760" height="380" rx="28" fill="#f5f5f7"/>
+
+  <g fill="none" stroke="#86868b" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)">
+    <path d="M113.3 171.7L245.0 99.3"/>
+    <path d="M113.3 208.3L245.0 280.7"/>
+    <path d="M280.0 262.0L280.0 120.0"/>
+    <path d="M313.3 281.7L445.0 209.3"/>
+    <path d="M313.3 98.3L445.0 170.7"/>
+    <path d="M518.0 190.0L640.0 190.0"/>
+  </g>
+  <g fill="#0066cc" font-size="26" font-weight="700" text-anchor="middle">
+    <text x="168.4" y="123.0">4</text>
+    <text x="168.4" y="275.0">1</text>
+    <text x="256.0" y="199.0">2</text>
+    <text x="391.6" y="275.0">5</text>
+    <text x="391.6" y="123.0">1</text>
+    <text x="580.0" y="175.0">3</text>
+  </g>
+  <g stroke="#d2d2d7" stroke-width="2">
+    <circle cx="80" cy="190" r="34" fill="url(#start)" stroke="none"/>
+    <circle cx="280" cy="80" r="34" fill="#fff"/>
+    <circle cx="280" cy="300" r="34" fill="#fff"/>
+    <circle cx="480" cy="190" r="34" fill="#fff"/>
+    <circle cx="680" cy="190" r="34" fill="#fff"/>
+  </g>
+  <g fill="#1d1d1f" font-size="26" font-weight="700" text-anchor="middle">
+    <text x="80" y="199" fill="#fff">A</text>
+    <text x="280" y="89">B</text>
+    <text x="280" y="309">C</text>
+    <text x="480" y="199">D</text>
+    <text x="680" y="199">E</text>
+  </g>
+  <text x="80" y="254" font-size="20" fill="#6e6e73" text-anchor="middle">시작</text>
+</svg>
