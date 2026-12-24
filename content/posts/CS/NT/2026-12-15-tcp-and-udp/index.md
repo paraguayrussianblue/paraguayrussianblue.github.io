@@ -5,7 +5,7 @@ date: 2026-12-17
 category: CS
 subcategory: 네트워크
 tags: [TCP, UDP]
-thumbnail: https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Tcp-handshake.svg/1280px-Tcp-handshake.svg.png
+thumbnail: ./3-way-handshake.png
 cover: false
 ---
 
@@ -23,7 +23,7 @@ cover: false
 
 TCP는 데이터를 보내기 전에 먼저 상대와 연결을 맺습니다. 세 번의 메시지를 주고받아서 **3-way handshake** 라고 부릅니다.
 
-![3-way handshake 과정|480](https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Tcp-handshake.svg/1280px-Tcp-handshake.svg.png?utm_source=ko.wikipedia.org&utm_campaign=index&utm_content=thumbnail "TCP 연결설정 과정")
+![3-way handshake 과정|480](./3-way-handshake.png "TCP 연결설정 과정")
 
 1. **SYN**: 클라이언트가 "연결하고 싶어요. 제 시작 번호는 x예요."라고 보냅니다.
 2. **SYN + ACK**: 서버가 "좋아요(x+1번부터 받을게요). 제 시작 번호는 y예요."라고 답합니다.
@@ -46,7 +46,7 @@ TCP는 데이터를 보내기 전에 먼저 상대와 연결을 맺습니다. �
 
 연결을 끊을 때는 네 번의 메시지를 주고받습니다. 클라이언트가 먼저 끊는 경우를 예로 들어 보겠습니다.
 
-![4-way handshake 과정|600](https://blog.kakaocdn.net/dna/euHAPh/btqUpaBRrTu/AAAAAAAAAAAAAAAAAAAAAPbBYwafqpoQfvvsp7GC1W_vUoYFrbkg015KeNEoFQzG/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=GxKbp9%2FfSOr0kf5coXp0vudkAXE%3D "TCP 연결 종료 과정")
+![4-way handshake 과정|600](./4-way-handshake.svg "TCP 연결 종료 과정")
 
 1. **FIN**: 클라이언트가 "보낼 건 다 보냈어요."라고 보냅니다.
 2. **ACK**: 서버가 "알겠어요."라고 답합니다. 서버에 아직 보낼 데이터가 남아 있다면 이어서 마저 보냅니다.

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="550" viewBox="0 0 600 550" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+  <title>TCP 연결을 끊는 4-way handshake 과정</title>
+  <defs>
+    <linearGradient id="client" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47a6ff"/><stop offset="1" stop-color="#0062e0"/></linearGradient>
+    <linearGradient id="server" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a86ff"/><stop offset="1" stop-color="#4840d6"/></linearGradient>
+    <marker id="arrow-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#4840d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect width="600" height="550" rx="28" fill="#f5f5f7"/>
+
+  <!-- 시간 축 -->
+  <g stroke="#d2d2d7" stroke-width="3" stroke-linecap="round">
+    <path d="M180 70V518"/>
+    <path d="M420 70V518"/>
+  </g>
+  <g font-size="18" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="120" y="32" width="120" height="40" rx="20" fill="url(#client)"/>
+    <text x="180" y="58">클라이언트</text>
+    <rect x="360" y="32" width="120" height="40" rx="20" fill="url(#server)"/>
+    <text x="420" y="58">서버</text>
+  </g>
+
+  <!-- 메시지 -->
+  <g fill="none" stroke-width="2.4" stroke-linecap="round">
+    <path d="M180 150L411 198" stroke="#0066cc" marker-end="url(#arrow-c)"/>
+    <path d="M420 215L189 263" stroke="#4840d6" marker-end="url(#arrow-s)"/>
+    <path d="M420 325L189 373" stroke="#4840d6" marker-end="url(#arrow-s)"/>
+    <path d="M180 390L411 438" stroke="#0066cc" marker-end="url(#arrow-c)"/>
+  </g>
+  <g font-size="19" font-weight="700" text-anchor="middle">
+    <text transform="translate(300 175) rotate(11.7)" y="-10" fill="#0066cc">1. FIN</text>
+    <text transform="translate(300 240) rotate(-11.7)" y="-10" fill="#4840d6">2. ACK</text>
+    <text transform="translate(300 350) rotate(-11.7)" y="-10" fill="#4840d6">3. FIN</text>
+    <text transform="translate(300 415) rotate(11.7)" y="-10" fill="#0066cc">4. ACK</text>
+  </g>
+
+  <!-- 상태가 바뀌는 시점 -->
+  <g fill="#fff" stroke-width="3">
+    <g stroke="#0066cc"><circle cx="180" cy="150" r="5"/><circle cx="180" cy="265" r="5"/><circle cx="180" cy="375" r="5"/><circle cx="180" cy="495" r="5"/></g>
+    <g stroke="#4840d6"><circle cx="420" cy="200" r="5"/><circle cx="420" cy="325" r="5"/><circle cx="420" cy="440" r="5"/></g>
+  </g>
+  <g font-size="16" font-weight="600" fill="#1d1d1f">
+    <g text-anchor="end">
+      <text x="162" y="112" fill="#6e6e73">ESTABLISHED</text>
+      <text x="162" y="156">FIN_WAIT_1</text>
+      <text x="162" y="271">FIN_WAIT_2</text>
+      <text x="162" y="381">TIME_WAIT</text>
+      <text x="162" y="501">CLOSED</text>
+    </g>
+    <text x="438" y="112" fill="#6e6e73">ESTABLISHED</text>
+    <text x="438" y="206">CLOSE_WAIT</text>
+    <text x="438" y="331">LAST_ACK</text>
+    <text x="438" y="446">CLOSED</text>
+  </g>
+  <g font-size="14" fill="#6e6e73">
+    <text x="438" y="268">남은 데이터 전송</text>
+    <text x="162" y="441" text-anchor="end">잠시 기다림</text>
+  </g>
+</svg>
